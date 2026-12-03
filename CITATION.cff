@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the specific archived release."
+type: software
+title: "ΜΕΤΡΟΝ — Historical Units"
+authors:
+  - family-names: "Tzortzakakis"
+    given-names: "Ioannis"
+abstract: "Interactive converter of historical and modern units of measurement, distinguishing exact modern conversions from approximate historical reconstructions."
+repository-code: "https://github.com/itzortzak/metron-historical-units"
+keywords:
+  - "historical metrology"
+  - "history of measurement"
+  - "unit conversion"
