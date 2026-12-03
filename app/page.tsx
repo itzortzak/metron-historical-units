@@ -531,6 +531,13 @@ export default function Home() {
         </div>
       </section>
 
+      <details className="app-citation"><summary>Σχετικά με την εφαρμογή · Παραπομπή</summary>
+        <p>Ιωάννης Κ. Τζωρτζακάκης · Έκδοση 2</p>
+        <p>Μετατροπή μονάδων και σύγκριση των ιστορικών ανασυνθέσεων με τις ακριβείς σύγχρονες ισοδυναμίες.</p>
+        <p>Τζωρτζακάκης, Ι. Κ. (2026). <cite>ΜΕΤΡΟΝ — Historical Units</cite> (έκδοση 2) [Λογισμικό].</p>
+        <p><a href="https://github.com/itzortzak/metron-historical-units/releases">Αρχείο εκδόσεων</a> · <a href="https://github.com/itzortzak/metron-historical-units/blob/main/README.md">Βιβλιογραφία του μετατροπέα.</a></p>
+      </details>
+
       <footer>
         <a className="wordmark footer-wordmark" href="#top"><span>ΜΕΤΡΟΝ</span><small>Ιστορικές μονάδες</small></a>
         <p>Ερευνητικό βοήθημα · οι ιστορικές τιμές δεν είναι πρότυπα πιστοποίησης.</p>
