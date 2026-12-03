@@ -535,7 +535,7 @@ export default function Home() {
         <p>Ιωάννης Κ. Τζωρτζακάκης · Έκδοση 2</p>
         <p>Μετατροπή μονάδων και σύγκριση των ιστορικών ανασυνθέσεων με τις ακριβείς σύγχρονες ισοδυναμίες.</p>
         <p>Τζωρτζακάκης, Ι. Κ. (2026). <cite>ΜΕΤΡΟΝ — Historical Units</cite> (έκδοση 2) [Λογισμικό].</p>
-        <p><a href="https://github.com/itzortzak/metron-historical-units/releases">Αρχείο εκδόσεων</a> · <a href="https://github.com/itzortzak/metron-historical-units/blob/main/README.md">Βιβλιογραφία του μετατροπέα.</a></p>
+        <p><a href="https://github.com/itzortzak/metron-historical-units/releases">Αρχείο εκδόσεων</a> · <a href="https://doi.org/10.5281/zenodo.24794123">DOI έκδοσης</a> · <a href="https://github.com/itzortzak/metron-historical-units/blob/main/README.md">Βιβλιογραφία του μετατροπέα.</a></p>
       </details>
 
       <footer>
