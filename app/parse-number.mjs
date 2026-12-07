@@ -1,47 +1,37 @@
-/**
- * Parse Greek-formatted and common international decimal input.
- * Dots are treated as Greek thousands separators when they form groups of
- * three, while a comma is preferred as the decimal separator.
- *
+/** Greek-first decimal parsing with validated thousands grouping and scientific notation.
+ * A single comma is decimal; Greek dot groups are thousands except in exponent notation.
  * @param {string} raw
  * @returns {number | null}
  */
 export function parseLocalizedNumber(raw) {
-  let normalized = raw
-    .trim()
-    .replace(/[\s\u00a0\u202f]/g, "")
-    .replace("−", "-");
-
-  if (!normalized) return null;
-
-  const commaCount = (normalized.match(/,/g) ?? []).length;
-  const dotCount = (normalized.match(/\./g) ?? []).length;
-
-  if (commaCount && dotCount) {
-    if (normalized.lastIndexOf(",") > normalized.lastIndexOf(".")) {
-      if (commaCount !== 1) return null;
-      normalized = normalized.replace(/\./g, "").replace(",", ".");
-    } else {
-      if (dotCount !== 1) return null;
-      normalized = normalized.replace(/,/g, "");
-    }
-  } else if (commaCount) {
-    if (commaCount === 1) {
-      normalized = normalized.replace(",", ".");
-    } else if (/^[+-]?\d{1,3}(?:,\d{3})+$/.test(normalized)) {
-      normalized = normalized.replace(/,/g, "");
-    } else {
-      return null;
-    }
-  } else if (dotCount) {
-    const looksGreekGrouped = /^[+-]?[1-9]\d{0,2}(?:\.\d{3})+$/.test(normalized);
-    if (looksGreekGrouped) {
-      normalized = normalized.replace(/\./g, "");
-    } else if (dotCount !== 1) {
-      return null;
-    }
+  let s=raw.trim().replace(/\u2212/g,"-").replace(/[\u00a0\u202f]/g," ");
+  s=s.replace(/^([+-]) +/,"$1");
+  if(!s)return null;
+  const match=s.match(/^([+-]?)([0-9., ]+)([eE][+-]?\d+)?$/);
+  if(!match)return null;
+  const [,sign,mantissa,exponent=""]=match;
+  let m=mantissa;
+  const grouped=(x,sep)=>new RegExp("^[0-9]{1,3}(?:"+ (sep==="."?"\\.":sep) +"[0-9]{3})+$").test(x);
+  if(m.includes(" ")){
+    const parts=m.split(/[.,]/);
+    if(parts.length>2||!grouped(parts[0]," ")||(parts.length===2&&!/^\d+$/.test(parts[1])))return null;
+    m=m.replace(/ /g,"");
+    if(parts.length===2)m=parts[0].replace(/ /g,"")+"."+parts[1];
+  }else if(m.includes(",")&&m.includes(".")){
+    const decimal=m.lastIndexOf(",")>m.lastIndexOf(".")?",":".";
+    const sep=decimal===","?".":",";
+    const parts=m.split(decimal);
+    if(parts.length!==2||!grouped(parts[0],sep)||!/^\d+$/.test(parts[1]))return null;
+    m=parts[0].split(sep).join("")+"."+parts[1];
+  }else if(m.includes(",")){
+    if(grouped(m,",")&&m.split(",").length>2)m=m.replace(/,/g,"");
+    else if(/^(?:\d+,\d*|,\d+)$/.test(m))m=m.replace(",",".");
+    else return null;
+  }else if(m.includes(".")){
+    if(!exponent&&/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(m))m=m.replace(/\./g,"");
+    else if(!/^(?:\d+\.\d*|\.\d+)$/.test(m))return null;
   }
-
-  const parsed = Number(normalized);
-  return Number.isFinite(parsed) ? parsed : null;
+  if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(m))return null;
+  const n=Number(sign+m+exponent);
+  return Number.isFinite(n)&&!(n===0&&/[1-9]/.test(m))?n:null;
 }
