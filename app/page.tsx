@@ -200,6 +200,9 @@ const numberFormatter = new Intl.NumberFormat("el-GR", {
 const catalogFormatter = new Intl.NumberFormat("el-GR", {
   maximumSignificantDigits: 15,
 });
+const historicalFormatter = new Intl.NumberFormat("el-GR", {
+  maximumSignificantDigits: 4,
+});
 
 function formatValue(value: number) {
   const absolute = Math.abs(value);
@@ -475,7 +478,7 @@ export default function Home() {
                 <p>{unit.note}</p>
                 <div className="unit-equivalent">
                   <span>{unit.kind === "historical" ? "≈" : "="}</span>
-                  <strong>{catalogFormatter.format(unit.toBase)}</strong>
+                  <strong>{(unit.kind === "historical" ? historicalFormatter : catalogFormatter).format(unit.toBase)}</strong>
                   <em>{category.baseSymbol}</em>
                 </div>
               </div>
