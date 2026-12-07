@@ -35,3 +35,23 @@ export function parseLocalizedNumber(raw) {
   const n=Number(sign+m+exponent);
   return Number.isFinite(n)&&!(n===0&&/[1-9]/.test(m))?n:null;
 }
+
+/** Convert within one dimension, rejecting overflow and underflow.
+ * @param {number | null} value
+ * @param {number} fromBase
+ * @param {number} toBase
+ * @returns {number | null}
+ */
+export function convertQuantity(value, fromBase, toBase) {
+  if (value === null || !Number.isFinite(value) || !Number.isFinite(fromBase) ||
+      !Number.isFinite(toBase) || fromBase <= 0 || toBase <= 0) return null;
+  const result = value * (fromBase / toBase);
+  return Number.isFinite(result) && !(value !== 0 && result === 0) ? result : null;
+}
+
+/** Normalize Greek accents, breathings and final sigma for catalog search.
+ * @param {string} value
+ */
+export function normalizeSearch(value) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase("el").replace(/ς/g, "σ");
+}
