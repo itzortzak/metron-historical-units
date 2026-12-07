@@ -39,6 +39,7 @@ type Category = {
 const SOURCES = {
   agora:
     "https://www.ascsa.edu.gr/uploads/media/oa_ebooks/oa_agora/Agora_X.pdf",
+  wilsonJones: "https://doi.org/10.2307/506793",
   treccani:
     "https://www.treccani.it/enciclopedia/gli-strumenti-dello-scambio-i-sistemi-di-misura_%28Il-Mondo-dell%27Archeologia%29/",
   stelai: "https://www.ascsa.edu.gr/uploads/media/hesperia/147037.pdf",
@@ -75,8 +76,8 @@ const categories: Category[] = [
       { id: "mile", name: "Μίλι", symbol: "mi", system: "Διεθνές", toBase: 1609.344, kind: "modern", note: "1.760 γιάρδες, ακριβώς." },
       { id: "daktylos-attic", name: "Δάκτυλος", symbol: "δάκτ.", system: "Αττικό · βραχύς πούς", toBase: 0.296 / 16, kind: "historical", relation: "1/16 αττικού ποδός", note: "Συμβατική ανακατασκευή με αττικό πόδα 0,296 m." },
       { id: "palaiste-attic", name: "Παλαιστή", symbol: "παλ.", system: "Αττικό · βραχύς πούς", toBase: 0.296 / 4, kind: "historical", relation: "4 δάκτυλοι · 1/4 ποδός", note: "Η απόλυτη τιμή εξαρτάται από το επιλεγμένο πρότυπο ποδός." },
-      { id: "pous-attic", name: "Πούς", symbol: "ποῦς", system: "Αττικό · βραχύ πρότυπο", toBase: 0.296, kind: "historical", relation: "16 δάκτυλοι", note: "Συμβατική τιμή 0,296 m. Η βιβλιογραφία δεν χρησιμοποιεί πάντα σταθερά την ονομασία «αττικός»." },
-      { id: "pous-long", name: "Πούς αρχιτεκτονικός", symbol: "ποῦς μ.", system: "Μακρό πρότυπο", toBase: 0.327, kind: "historical", relation: "τυπική τιμή του εύρους 0,326–0,328 m", note: "Ξεχωριστή αρχιτεκτονική σύμβαση· δεν αναμειγνύεται με τον βραχύ πόδα." },
+      { id: "pous-attic", name: "Πούς", symbol: "ποῦς", system: "Αττικό · βραχύ πρότυπο", toBase: 0.296, kind: "historical", relation: "16 δάκτυλοι", note: "Συμβατική τιμή 0,296 m εντός του παραδοσιακού βραχέος προτύπου 0,295–0,297 m. Η ονομασία «αττικός» δεν δηλώνει καθολικό πρότυπο." },
+      { id: "pous-long", name: "Πούς αρχιτεκτονικός", symbol: "ποῦς μ.", system: "Μακρό πρότυπο", toBase: 0.327, kind: "historical", relation: "συμβατική τιμή εντός του εύρους 0,326–0,328 m", note: "Συμβατικό μακρό πρότυπο, συχνά αποκαλούμενο δωρικό. Το ανάγλυφο της Σαλαμίνας τεκμηριώνει πόδα περίπου 327 mm (Wilson Jones 2000). Δεν αποτελεί καθολικό αρχιτεκτονικό πρότυπο." },
       { id: "pechys-attic", name: "Πῆχυς", symbol: "πῆχυς", system: "Αττικό · βραχύς πούς", toBase: 0.296 * 1.5, kind: "historical", relation: "1½ πόδες · 24 δάκτυλοι", note: "Παράγωγη τιμή από το συμβατικό αττικό πρότυπο." },
       { id: "orgyia-attic", name: "Ὀργυιά", symbol: "ὀργ.", system: "Αττικό · βραχύς πούς", toBase: 0.296 * 6, kind: "historical", relation: "6 πόδες", note: "Απόσταση περίπου ίση με το άνοιγμα των χεριών." },
       { id: "plethron-linear", name: "Πλέθρον (μήκος)", symbol: "πλέθρ.", system: "Αττικό · βραχύς πούς", toBase: 0.296 * 100, kind: "historical", relation: "100 πόδες", note: "Γραμμικό πλέθρον· διακρίνεται από το τετραγωνικό πλέθρον." },
@@ -136,10 +137,10 @@ const categories: Category[] = [
       { id: "ounce", name: "Ουγγιά", symbol: "oz", system: "Avoirdupois", toBase: 28.349523125, kind: "modern", note: "1/16 της διεθνούς λίβρας, ακριβώς." },
       { id: "pound", name: "Λίβρα", symbol: "lb", system: "Avoirdupois", toBase: 453.59237, kind: "modern", note: "Ορίζεται ακριβώς ως 0,45359237 kg." },
       { id: "obol-attic", name: "Ὀβολός", symbol: "ὀβ.", system: "Αττικό νομισματικό", toBase: 4.36 / 6, kind: "historical", relation: "1/6 δραχμής", note: "Συμβατική ονομαστική τιμή· πραγματικά νομίσματα και σταθμά αποκλίνουν." },
-      { id: "drachma-attic", name: "Δραχμή", symbol: "δρ.", system: "Αττικό νομισματικό", toBase: 4.36, kind: "historical", relation: "6 οβολοί", note: "Χρησιμοποιείται η συμβατική ονομαστική τιμή 4,36 g· δημοσιευμένο εύρος περίπου 4,2–4,4 g." },
+      { id: "drachma-attic", name: "Δραχμή", symbol: "δρ.", system: "Αττικό νομισματικό", toBase: 4.36, kind: "historical", relation: "6 οβολοί", note: "Συμβατική ονομαστική τιμή 4,36 g (Lang & Crosby 1964: 44, σημ. 10). Δεν ταυτίζεται με τη μάζα κάθε σωζόμενου νομίσματος." },
       { id: "mina-attic", name: "Μνᾶ (νομισματική)", symbol: "μνᾶ", system: "Αττικό νομισματικό", toBase: 436, kind: "historical", relation: "100 δραχμές", note: "Η ονομασία μνᾶ δεν είναι αυτάρκης χωρίς πρότυπο και χρήση." },
       { id: "mina-solonian", name: "Μνᾶ (Σολώνεια σταθμητική)", symbol: "μνᾶ Σ.", system: "Αττικό σταθμητικό", toBase: 457.8, kind: "historical", relation: "105 νομισματικές δραχμές", note: "Διακριτό εμπορικό/σταθμητικό πρότυπο από τη νομισματική μνᾶ." },
-      { id: "mina-commercial", name: "Μνᾶ (εμπορική, 138 δρ.)", symbol: "μνᾶ ἐμ.", system: "Αττικό εμπορικό", toBase: 601.68, kind: "historical", relation: "138 νομισματικές δραχμές", note: "Μία από τις εμπορικές ανακατασκευές που τεκμηριώνονται στα αθηναϊκά ευρήματα." },
+      { id: "mina-commercial", name: "Μνᾶ (εμπορική, 138 δρ.)", symbol: "μνᾶ ἐμ.", system: "Αττικό εμπορικό", toBase: 601.68, kind: "historical", relation: "138 νομισματικές δραχμές", note: "Ένα από τα μεταβαλλόμενα αθηναϊκά σταθμητικά πρότυπα (Lang & Crosby 1964: 17–21), όχι διαχρονική εμπορική μνᾶ." },
       { id: "talent-attic", name: "Τάλαντον", symbol: "τάλ.", system: "Αττικό νομισματικό", toBase: 4.36 * 6000, kind: "historical", relation: "60 μναῖ · 6.000 δραχμές", note: "Συμβατικά περίπου 26,2 kg. Άλλα ελληνικά τάλαντα είχαν διαφορετικό βάρος." },
       { id: "obol-aeginetan", name: "Ὀβολός (αιγινητικός)", symbol: "ὀβ. Αἰγ.", system: "Αιγινητικό", toBase: 6.2 / 6, kind: "historical", relation: "1/6 αιγινητικής δραχμής", note: "Ξεχωριστό, βαρύτερο πρότυπο· δεν ταυτίζεται με το αττικό." },
       { id: "drachma-aeginetan", name: "Δραχμή (αιγινητική)", symbol: "δρ. Αἰγ.", system: "Αιγινητικό", toBase: 6.2, kind: "historical", relation: "1/2 στατήρα", note: "Συμβατική απόδοση περίπου 6,2 g." },
@@ -175,14 +176,14 @@ const categories: Category[] = [
       { id: "kochliarion-attic", name: "Κοχλιάριον", symbol: "κοχλ.", system: "Αττικό · υγρά", toBase: 0.273 / 60, kind: "historical", relation: "1/60 κοτύλης", note: "Η σχέση διατηρείται από τον πίνακα του project· η αγκύρωση σε SI είναι σύγχρονη ανακατασκευή." },
       { id: "kyathos-attic", name: "Κύαθος", symbol: "κύαθ.", system: "Αττικό · υγρά", toBase: 0.273 / 6, kind: "historical", relation: "1/6 κοτύλης", note: "Περίπου 45,5 mL με κοτύλη 0,273 L." },
       { id: "oxybaphon-attic", name: "Ὀξύβαφον", symbol: "ὀξύβ.", system: "Αττικό · υγρά", toBase: 0.273 / 4, kind: "historical", relation: "1/4 κοτύλης", note: "Η εσωτερική αναλογία είναι σταθερή στο επιλεγμένο ανακατασκευασμένο σύστημα." },
-      { id: "kotyle-attic", name: "Κοτύλη", symbol: "κοτ.", system: "Αττικό · υγρά", toBase: 0.273, kind: "historical", relation: "6 κύαθοι · 4 ὀξύβαφα", note: "Συμβατική αγκύρωση 0,273 L· σωζόμενα αγγεία υποδεικνύουν περίπου 267–300 mL." },
+      { id: "kotyle-attic", name: "Κοτύλη", symbol: "κοτ.", system: "Αττικό · υγρά", toBase: 0.273, kind: "historical", relation: "6 κύαθοι · 4 ὀξύβαφα", note: "Συμβατική ανακατασκευή 0,273 L (Lang & Crosby 1964: 44, σημ. 11). Δεν αποτελεί καθολική χωρητικότητα σωζόμενων αγγείων." },
       { id: "xestes-attic", name: "Ξέστης", symbol: "ξέστ.", system: "Αττικό · υγρά", toBase: 0.273 * 2, kind: "historical", relation: "2 κοτύλαι", note: "Στο αρχείο του project απαντά και η γραφή «ξέσης»." },
       { id: "chous-attic", name: "Χοῦς", symbol: "χοῦς", system: "Αττικό · υγρά", toBase: 0.273 * 12, kind: "historical", relation: "12 κοτύλαι · 6 ξέσται", note: "Συμβατικά περίπου 3,28 L." },
       { id: "metretes-attic", name: "Μετρητής", symbol: "μετρ.", system: "Αττικό · υγρά", toBase: 0.273 * 144, kind: "historical", relation: "12 χόες · 144 κοτύλαι", note: "Συμβατικά περίπου 39,3 L." },
       { id: "choinix-attic", name: "Χοῖνιξ", symbol: "χοῖν.", system: "Αττικό · ξηρά", toBase: 0.273 * 4, kind: "historical", relation: "4 κοτύλαι · 1/48 μεδίμνου", note: "Σύγχρονη ανακατασκευή περίπου 1,09 L. Ο ιστορικός πίνακας του project καταγράφει διαφορετική υποδιαίρεση." },
       { id: "hemiekton-attic", name: "Ἡμίεκτον", symbol: "ἡμίεκτ.", system: "Αττικό · ξηρά", toBase: 0.273 * 16, kind: "historical", relation: "16 κοτύλαι · 1/12 μεδίμνου", note: "Παράγωγη τιμή του συνεκτικού συστήματος κοτύλης 0,273 L." },
       { id: "hekteus-attic", name: "Ἑκτεύς", symbol: "ἑκτ.", system: "Αττικό · ξηρά", toBase: 0.273 * 32, kind: "historical", relation: "32 κοτύλαι · 1/6 μεδίμνου", note: "Συμβατικά περίπου 8,74 L." },
-      { id: "medimnos-attic", name: "Μέδιμνος", symbol: "μέδ.", system: "Αττικό · ξηρά", toBase: 0.273 * 192, kind: "historical", relation: "48 χοίνικες · 192 κοτύλαι", note: "Συμβατικά περίπου 52,4 L· δημοσιευμένες ανακατασκευές κυμαίνονται περίπου 51,8–52,5 L." },
+      { id: "medimnos-attic", name: "Μέδιμνος", symbol: "μέδ.", system: "Αττικό · ξηρά", toBase: 0.273 * 192, kind: "historical", relation: "48 χοίνικες · 192 κοτύλαι", note: "Παράγωγη εκτίμηση 52,416 L με 192 κοτύλες των 0,273 L (Lang & Crosby 1964: 44). Άλλες ανακατασκευές διαφέρουν." },
       { id: "cyathus-roman", name: "Cyathus", symbol: "cyath.", system: "Ρωμαϊκό · υγρά", toBase: 0.273 / 6, kind: "historical", relation: "1/12 sextarius", note: "Συμβατική ρωμαϊκή απόδοση, κοντά στον ελληνικό κύαθο." },
       { id: "hemina-roman", name: "Hemina", symbol: "hemina", system: "Ρωμαϊκό · υγρά", toBase: 0.273, kind: "historical", relation: "1/2 sextarius", note: "Συμβατική απόδοση περίπου 0,273 L." },
       { id: "sextarius-roman", name: "Sextarius", symbol: "sext.", system: "Ρωμαϊκό · υγρά", toBase: 0.546, kind: "historical", relation: "2 heminae · 12 cyathi", note: "Συμβατική απόδοση περίπου 0,546 L." },
@@ -578,6 +579,7 @@ export default function Home() {
           </div>
           <ul>
             <li><a href={SOURCES.agora} target="_blank" rel="noreferrer">Athenian Agora X <span>↗</span></a></li>
+            <li><a href={SOURCES.wilsonJones} target="_blank" rel="noreferrer">Wilson Jones (2000) — ανάγλυφο της Σαλαμίνας <span>↗</span></a></li>
             <li><a href={SOURCES.stelai} target="_blank" rel="noreferrer">The Attic Stelai <span>↗</span></a></li>
             <li><a href={SOURCES.treccani} target="_blank" rel="noreferrer">Treccani — συστήματα μέτρησης <span>↗</span></a></li>
             <li><a href={SOURCES.dyas} target="_blank" rel="noreferrer">Ακαδημία Αθηνών — ΔΥΑΣ <span>↗</span></a></li>
