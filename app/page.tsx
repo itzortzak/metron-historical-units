@@ -263,6 +263,8 @@ export default function Home() {
   const [fromId, setFromId] = useState(categories[0].defaults[0]);
   const [toId, setToId] = useState(categories[0].defaults[1]);
   const [catalogQuery, setCatalogQuery] = useState("");
+  const [catalogKind, setCatalogKind] = useState<"all" | UnitKind>("all");
+  const [copyStatus, setCopyStatus] = useState("");
 
   const category = categories.find((item) => item.id === categoryId) ?? categories[0];
   const fromUnit = category.units.find((unit) => unit.id === fromId) ?? category.units[0];
@@ -275,11 +277,11 @@ export default function Home() {
 
   const filteredUnits = useMemo(() => {
     const query = normalizeSearch(catalogQuery.trim());
-    if (!query) return category.units;
     return category.units.filter((unit) =>
-      normalizeSearch([unit.name, unit.symbol, unit.system, unit.note, unit.relation ?? ""].join(" ")).includes(query),
+      (catalogKind === "all" || unit.kind === catalogKind) &&
+      (!query || normalizeSearch([unit.name, unit.symbol, unit.system, unit.note, unit.relation ?? ""].join(" ")).includes(query)),
     );
-  }, [catalogQuery, category]);
+  }, [catalogQuery, catalogKind, category]);
 
   function changeCategory(nextId: string) {
     const nextCategory = categories.find((item) => item.id === nextId);
@@ -288,22 +290,57 @@ export default function Home() {
     setFromId(nextCategory.defaults[0]);
     setToId(nextCategory.defaults[1]);
     setCatalogQuery("");
+    setCatalogKind("all");
+    setCopyStatus("");
+  }
+
+  function resetConverter() {
+    setRawValue("1");
+    setFromId(category.defaults[0]);
+    setToId(category.defaults[1]);
+    setCopyStatus("");
+  }
+
+  function focusConverter() {
+    document.getElementById("converter-title")?.focus({ preventScroll: true });
+    document.getElementById("converter")?.scrollIntoView({ block: "start" });
+  }
+
+  function chooseCatalogUnit(unitId: string, side: "from" | "to") {
+    if (side === "from") setFromId(unitId);
+    else setToId(unitId);
+    setCopyStatus("");
+    focusConverter();
+  }
+
+  async function copyResult() {
+    if (convertedValue === null || inputValue === null) return;
+    const result = `${formatValue(inputValue)} ${fromUnit.symbol} ${isApproximate ? "≈" : "="} ${formatValue(convertedValue)} ${toUnit.symbol}`;
+    try {
+      await navigator.clipboard.writeText(result);
+      setCopyStatus("Αντιγράφηκε.");
+    } catch {
+      setCopyStatus("Η αντιγραφή δεν είναι διαθέσιμη. Επιλέξτε το αποτέλεσμα και αντιγράψτε το χειροκίνητα.");
+    }
   }
 
   function swapUnits() {
     setFromId(toId);
     setToId(fromId);
+    setCopyStatus("");
   }
 
   function applyExample(example: Example) {
     setRawValue(example.value);
     setFromId(example.from);
     setToId(example.to);
-    document.getElementById("converter")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setCopyStatus("");
+    focusConverter();
   }
 
   return (
     <main>
+      <a className="skip-link" href="#converter-title">Μετάβαση στον μετατροπέα</a>
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="Μέτρον — αρχική">
           <span>ΜΕΤΡΟΝ</span>
@@ -345,7 +382,7 @@ export default function Home() {
         <div className="section-heading">
           <p className="eyebrow"><span>02</span> Μετατροπέας</p>
           <div>
-            <h2 id="converter-title">Διάλεξε μέγεθος.</h2>
+            <h2 id="converter-title" tabIndex={-1}>Διάλεξε μέγεθος.</h2>
             <p>Οι σύγχρονες μονάδες είναι ακριβείς· οι αρχαίες επισημαίνονται ως εκτιμήσεις.</p>
           </div>
         </div>
@@ -379,7 +416,7 @@ export default function Home() {
                 inputMode="decimal"
                 autoComplete="off"
                 value={rawValue}
-                onChange={(event) => setRawValue(event.target.value)}
+                onChange={(event) => { setRawValue(event.target.value); setCopyStatus(""); }}
                 aria-invalid={inputValue === null || outsideRange}
                 aria-describedby={inputValue === null || outsideRange ? "quantity-help value-error" : "quantity-help"}
               />
@@ -390,13 +427,17 @@ export default function Home() {
             </label>
 
             <div className="unit-row">
-              <UnitSelect id="from-unit" label="Από" value={fromId} units={category.units} onChange={setFromId} />
+              <UnitSelect id="from-unit" label="Από" value={fromId} units={category.units} onChange={(id) => { setFromId(id); setCopyStatus(""); }} />
               <button className="swap-button" type="button" onClick={swapUnits} aria-label="Αντιμετάθεση μονάδων">
                 <span aria-hidden="true">⇄</span>
               </button>
-              <UnitSelect id="to-unit" label="Προς" value={toId} units={category.units} onChange={setToId} />
+              <UnitSelect id="to-unit" label="Προς" value={toId} units={category.units} onChange={(id) => { setToId(id); setCopyStatus(""); }} />
             </div>
 
+            <div className="converter-actions">
+              <button type="button" onClick={resetConverter}>Επαναφορά μετατροπέα</button>
+              <a href="#catalog">Εύρεση μονάδας στον κατάλογο</a>
+            </div>
             <div className="quick-examples" aria-label="Γρήγορα παραδείγματα">
               <span>Δοκίμασε</span>
               {category.examples.map((example) => (
@@ -405,14 +446,14 @@ export default function Home() {
             </div>
           </div>
 
-          <aside className="result-card" aria-live="polite">
+          <aside className="result-card" aria-label="Αποτέλεσμα μετατροπής">
             <div className="result-topline">
               <span>Αποτέλεσμα</span>
               <span className={isApproximate ? "status approximate" : "status exact"}>
                 {isApproximate ? "Εκτίμηση" : "Ακριβής σχέση"}
               </span>
             </div>
-            <div className="result-value">
+            <div className="result-value" aria-live="polite" aria-atomic="true">
               <span>{isApproximate ? "≈" : "="}</span>
               <strong>{convertedValue === null ? "—" : formatValue(convertedValue)}</strong>
               <em>{toUnit.symbol}</em>
@@ -420,6 +461,10 @@ export default function Home() {
             <p className="conversion-line">
               1 {fromUnit.symbol} {isApproximate ? "≈" : "="} {formatValue(fromUnit.toBase / toUnit.toBase)} {toUnit.symbol}
             </p>
+            <div className="result-actions">
+              <button type="button" disabled={convertedValue === null} onClick={copyResult}>Αντιγραφή αποτελέσματος</button>
+              <span role="status">{copyStatus}</span>
+            </div>
             <div className="selected-unit-note">
               <span>{fromUnit.system}</span>
               <h3>{fromUnit.name}</h3>
@@ -463,6 +508,11 @@ export default function Home() {
             placeholder="π.χ. στάδιον, SI, ρωμαϊκό…"
           />
         </label>
+        <div className="catalog-tools">
+          <label htmlFor="catalog-kind">Τύπος μονάδας <select id="catalog-kind" value={catalogKind} onChange={(event) => setCatalogKind(event.target.value as "all" | UnitKind)}><option value="all">Όλες</option><option value="historical">Ιστορικές</option><option value="modern">Σύγχρονες</option></select></label>
+          <button type="button" onClick={() => { setCatalogQuery(""); setCatalogKind("all"); }}>Καθαρισμός φίλτρων</button>
+          <p role="status">{filteredUnits.length} από {category.units.length} μονάδες</p>
+        </div>
         <div className="unit-catalog">
           {filteredUnits.map((unit, index) => (
             <article className="unit-card" key={unit.id}>
@@ -480,6 +530,10 @@ export default function Home() {
                   <span>{unit.kind === "historical" ? "≈" : "="}</span>
                   <strong>{(unit.kind === "historical" ? historicalFormatter : catalogFormatter).format(unit.toBase)}</strong>
                   <em>{category.baseSymbol}</em>
+                </div>
+                <div className="catalog-unit-actions">
+                  <button type="button" aria-label={`Χρήση ${unit.name} ως μονάδας προέλευσης`} onClick={() => chooseCatalogUnit(unit.id, "from")}>Χρήση «Από»</button>
+                  <button type="button" aria-label={`Χρήση ${unit.name} ως μονάδας προορισμού`} onClick={() => chooseCatalogUnit(unit.id, "to")}>Χρήση «Προς»</button>
                 </div>
               </div>
             </article>
