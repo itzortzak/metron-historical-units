@@ -50,6 +50,16 @@ jobs:
       - name: Verify static export
         run: node --test tests/static-export.test.mjs
 
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/metron-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/metron-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Browser interaction checks
+        env:
+          METRON_PLAYWRIGHT_MODULE: ${{ runner.temp }}/metron-browser/node_modules/playwright/index.mjs
+        run: node --test tests/browser-ui.test.mjs
+
       - name: Upload GitHub Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
