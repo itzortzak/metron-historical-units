@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { parseLocalizedNumber } from "./parse-number.mjs";
+import { parseLocalizedNumber, convertQuantity, normalizeSearch } from "./parse-number.mjs";
 
 type UnitKind = "modern" | "historical";
 
@@ -197,14 +197,14 @@ const numberFormatter = new Intl.NumberFormat("el-GR", {
   maximumSignificantDigits: 9,
 });
 
-const compactFormatter = new Intl.NumberFormat("el-GR", {
-  maximumSignificantDigits: 4,
+const catalogFormatter = new Intl.NumberFormat("el-GR", {
+  maximumSignificantDigits: 15,
 });
 
 function formatValue(value: number) {
   const absolute = Math.abs(value);
   if ((absolute > 0 && absolute < 0.000001) || absolute >= 1_000_000_000) {
-    return value.toExponential(6).replace(".", ",");
+    return value.toExponential(8).replace(".", ",");
   }
   return numberFormatter.format(value);
 }
@@ -265,19 +265,16 @@ export default function Home() {
   const fromUnit = category.units.find((unit) => unit.id === fromId) ?? category.units[0];
   const toUnit = category.units.find((unit) => unit.id === toId) ?? category.units[1];
   const inputValue = parseLocalizedNumber(rawValue);
-  const convertedValue =
-    inputValue === null ? null : (inputValue * fromUnit.toBase) / toUnit.toBase;
+  const convertedValue = convertQuantity(inputValue, fromUnit.toBase, toUnit.toBase);
+  const outsideRange = inputValue !== null && convertedValue === null;
   const isApproximate =
     fromId !== toId && (fromUnit.kind === "historical" || toUnit.kind === "historical");
 
   const filteredUnits = useMemo(() => {
-    const query = catalogQuery.trim().toLocaleLowerCase("el");
+    const query = normalizeSearch(catalogQuery.trim());
     if (!query) return category.units;
     return category.units.filter((unit) =>
-      [unit.name, unit.symbol, unit.system, unit.note, unit.relation ?? ""]
-        .join(" ")
-        .toLocaleLowerCase("el")
-        .includes(query),
+      normalizeSearch([unit.name, unit.symbol, unit.system, unit.note, unit.relation ?? ""].join(" ")).includes(query),
     );
   }, [catalogQuery, category]);
 
@@ -380,11 +377,12 @@ export default function Home() {
                 autoComplete="off"
                 value={rawValue}
                 onChange={(event) => setRawValue(event.target.value)}
-                aria-invalid={inputValue === null}
-                aria-describedby={inputValue === null ? "value-error" : undefined}
+                aria-invalid={inputValue === null || outsideRange}
+                aria-describedby={inputValue === null || outsideRange ? "quantity-help value-error" : "quantity-help"}
               />
-              {inputValue === null && (
-                <small id="value-error" className="field-error">Γράψε έναν έγκυρο αριθμό.</small>
+              <small id="quantity-help">Π.χ. 1.234,56 · 1,234.56 · 1,25e-8. Το κόμμα μόνο του δηλώνει δεκαδικά ψηφία.</small>
+              {(inputValue === null || outsideRange) && (
+                <small id="value-error" className="field-error">{outsideRange ? "Το αποτέλεσμα υπερβαίνει τα αριθμητικά όρια της εφαρμογής." : "Γράψε έναν έγκυρο αριθμό."}</small>
               )}
             </label>
 
@@ -408,7 +406,7 @@ export default function Home() {
             <div className="result-topline">
               <span>Αποτέλεσμα</span>
               <span className={isApproximate ? "status approximate" : "status exact"}>
-                {isApproximate ? "Εκτίμηση" : "Ακριβές"}
+                {isApproximate ? "Εκτίμηση" : "Ακριβής σχέση"}
               </span>
             </div>
             <div className="result-value">
@@ -425,6 +423,15 @@ export default function Home() {
               {fromUnit.relation && <p className="unit-relation">{fromUnit.relation}</p>}
               <p>{fromUnit.note}</p>
             </div>
+            {fromId !== toId && (
+              <div className="selected-unit-note">
+                <span>Μονάδα προορισμού · {toUnit.system}</span>
+                <h3>{toUnit.name}</h3>
+                {toUnit.relation && <p className="unit-relation">{toUnit.relation}</p>}
+                <p>{toUnit.note}</p>
+              </div>
+            )}
+            <p className="conversion-line">Η αριθμητική εμφάνιση στρογγυλοποιείται έως 9 σημαντικά ψηφία.</p>
             {isApproximate && (
               <p className="uncertainty-note">
                 Το «≈» είναι ουσιώδες: η αρχαία μονάδα μεταβάλλεται ανά πρότυπο,
@@ -468,7 +475,7 @@ export default function Home() {
                 <p>{unit.note}</p>
                 <div className="unit-equivalent">
                   <span>{unit.kind === "historical" ? "≈" : "="}</span>
-                  <strong>{compactFormatter.format(unit.toBase)}</strong>
+                  <strong>{catalogFormatter.format(unit.toBase)}</strong>
                   <em>{category.baseSymbol}</em>
                 </div>
               </div>
