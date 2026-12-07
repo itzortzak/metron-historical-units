@@ -3,6 +3,8 @@ name: Deploy ΜΕΤΡΟΝ to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -28,10 +30,14 @@ jobs:
           cache: npm
 
       - name: Setup GitHub Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Numeric regression tests
+        run: node --test tests/numeric.test.mjs
 
       - name: Build static site
         env:
@@ -45,11 +51,13 @@ jobs:
         run: node --test tests/static-export.test.mjs
 
       - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./out
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
