@@ -1,6 +1,6 @@
 {
   "name": "metron-historical-units",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -13,7 +13,8 @@
     "test": "npm run build && node --test tests/rendered-html.test.mjs",
     "test:pages": "METRON_GITHUB_PAGES=true NEXT_PUBLIC_SITE_ORIGIN=https://itzortzak.github.io NEXT_PUBLIC_BASE_PATH=/metron-historical-units npm run build:pages && node --test tests/static-export.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "test:research": "node --test tests/numeric.test.mjs tests/metrology.test.mjs tests/evidence.test.mjs tests/comparison.test.mjs tests/architecture.test.mjs tests/export.test.mjs"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
