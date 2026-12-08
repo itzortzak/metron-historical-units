@@ -36,8 +36,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Numeric regression tests
-        run: node --test tests/numeric.test.mjs tests/metrology.test.mjs tests/evidence.test.mjs tests/comparison.test.mjs tests/architecture.test.mjs tests/export.test.mjs
+      - name: Research regression tests
+        run: npm run test:research
 
       - name: Build static site
         env:
@@ -77,3 +77,25 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  release-v3:
+    # Publish this explicitly requested version only, after successful main deployment.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@v7
+      - name: Publish immutable v3.0.0 release if absent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(node -p 'require("./package.json").version')" = "3.0.0" || exit 0
+          if gh release view v3.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v3.0.0 already exists; not modifying it."
+            exit 0
+          fi
+          gh release create v3.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ΜΕΤΡΟΝ — Historical Units v3.0.0" --notes-file CHANGELOG.md --latest
