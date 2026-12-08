@@ -99,6 +99,29 @@ test("static converter interaction on desktop and small mobile screens", { timeo
         assert.match(await result.textContent(), /e\+/);
         assert.ok(await result.evaluate(el => el.scrollWidth <= el.clientWidth + 1), "result must not clip at " + width);
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "page must not overflow at " + width);
+        await page.getByRole("button",{name:"EN",exact:true}).click();
+        await page.getByRole("navigation",{name:"Main navigation"}).waitFor();
+        assert.equal(await page.locator("html").getAttribute("lang"),"en");
+        assert.equal(await from.inputValue(),"talent-attic");
+        await quantity.fill("1");
+        assert.equal(await result.textContent(),"26.16");
+        await page.locator("#catalog-query").fill("talent");
+        await page.locator(".unit-card").filter({has:page.getByRole("heading",{name:/Talent/})}).first().waitFor();
+        const downloadPromise=page.waitForEvent("download");
+        await page.locator("#catalog").getByRole("button",{name:"Export JSON",exact:true}).click();
+        const download=await downloadPromise;
+        assert.equal(download.suggestedFilename(),"metron-catalog.json");
+        const exported=JSON.parse(await readFile(await download.path(),"utf8"));
+        assert.equal(exported.data.units.length,95);
+        assert.equal(exported.data.units.find(u=>u.id==="pous-attic").factor,.296);
+        assert.equal(exported.data.units.find(u=>u.id==="pous-attic").name_en,"Pous (foot)");
+        const archPromise=page.waitForEvent("download");
+        await lab.getByRole("button",{name:"Export CSV",exact:true}).click();
+        const archDownload=await archPromise;
+        assert.equal(archDownload.suggestedFilename(),"metron-architecture.csv");
+        assert.match(await readFile(await archDownload.path(),"utf8"),/rms_m/);
+        await page.getByRole("button",{name:"EL",exact:true}).click();
+        await page.getByRole("navigation",{name:"Κύρια πλοήγηση"}).waitFor();
         assert.deepEqual(errors, [], "browser errors at width " + width);
       } finally { await context.close(); }
     }
