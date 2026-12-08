@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import evidenceData from "./unit-evidence.json";
 import { parseLocalizedNumber, convertQuantity, normalizeSearch } from "./parse-number.mjs";
 
 type UnitKind = "modern" | "historical";
@@ -211,6 +212,45 @@ function formatValue(value: number) {
     return value.toExponential(8).replace(".", ",");
   }
   return numberFormatter.format(value);
+}
+
+type Evidence = {
+  region: string; period: string; use: string; status: string; scope: string;
+  refs: { source: string; scope: string }[];
+  alternatives: { value?: number; min?: number; max?: number; label: string; source: string }[];
+};
+const evidenceRecords: Record<string, Evidence> = evidenceData.records;
+const evidenceSources: Record<string, { label: string; url: string }> = evidenceData.sources;
+
+function UnitEvidence({ unit, baseSymbol }: { unit: Unit; baseSymbol: string }) {
+  const record = evidenceRecords[unit.id];
+  if (!record) return null;
+  const status = record.status === "defined" ? "Σύγχρονος ορισμός / σχέση" :
+    record.status === "partial" ? "Μερική βιβλιογραφική τεκμηρίωση" : "Ειδική τεκμηρίωση εκκρεμεί";
+  return (
+    <details className="unit-evidence">
+      <summary>Δελτίο τεκμηρίωσης</summary>
+      <p className="evidence-status">{status}</p>
+      <dl>
+        <dt>Πρότυπο / περιοχή</dt><dd>{record.region}</dd>
+        <dt>Χρονολόγηση</dt><dd>{record.period}</dd>
+        <dt>Χρήση</dt><dd>{record.use}</dd>
+        <dt>Σχέση</dt><dd>{unit.relation ?? unit.note}</dd>
+        <dt>Τιμή του μοντέλου</dt><dd>{unit.kind === "historical" ? "≈ " : "= "}{catalogFormatter.format(unit.toBase)} {baseSymbol}</dd>
+        <dt>Όρια τεκμηρίωσης</dt><dd>{record.scope}</dd>
+      </dl>
+      <h4>Πηγές και αντικείμενο τεκμηρίωσης</h4>
+      {record.refs.length ? <ul>{record.refs.map((ref) => {
+        const source = evidenceSources[ref.source];
+        return <li key={ref.source}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a><p>{ref.scope}</p></li>;
+      })}</ul> : <p>Δεν έχει ακόμη καταχωριστεί ειδική επαληθευμένη πηγή.</p>}
+      <h4>Εναλλακτικές δημοσιευμένες εκτιμήσεις</h4>
+      {record.alternatives.length ? <ul>{record.alternatives.map((item, index) => (
+        <li key={index}><strong>{item.value !== undefined ? catalogFormatter.format(item.value) : `${catalogFormatter.format(item.min!)}–${catalogFormatter.format(item.max!)}`} {baseSymbol}</strong> — {item.label} (<a href={evidenceSources[item.source].url} target="_blank" rel="noreferrer">{evidenceSources[item.source].label}</a>).</li>
+      ))}</ul> : <p>Δεν έχουν καταχωριστεί εναλλακτικές τιμές.</p>}
+      {unit.kind === "historical" && <p>Τα ψηφία του συντελεστή αποτυπώνουν το μοντέλο υπολογισμού και όχι την ακρίβεια ιστορικής μέτρησης. Οι εναλλακτικές τιμές δεν αλλάζουν τη μετατροπή.</p>}
+    </details>
+  );
 }
 
 function groupedOptions(units: Unit[]) {
@@ -532,6 +572,7 @@ export default function Home() {
                   <strong>{(unit.kind === "historical" ? historicalFormatter : catalogFormatter).format(unit.toBase)}</strong>
                   <em>{category.baseSymbol}</em>
                 </div>
+                <UnitEvidence unit={unit} baseSymbol={category.baseSymbol} />
                 <div className="catalog-unit-actions">
                   <button type="button" aria-label={`Χρήση ${unit.name} ως μονάδας προέλευσης`} onClick={() => chooseCatalogUnit(unit.id, "from")}>Χρήση «Από»</button>
                   <button type="button" aria-label={`Χρήση ${unit.name} ως μονάδας προορισμού`} onClick={() => chooseCatalogUnit(unit.id, "to")}>Χρήση «Προς»</button>
