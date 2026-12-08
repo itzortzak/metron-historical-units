@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import evidenceData from "./unit-evidence.json";
+import comparisonData from "./comparison-cases.json";
 import { parseLocalizedNumber, convertQuantity, normalizeSearch } from "./parse-number.mjs";
 
 type UnitKind = "modern" | "historical";
@@ -253,6 +254,53 @@ function UnitEvidence({ unit, baseSymbol }: { unit: Unit; baseSymbol: string }) 
   );
 }
 
+function HistoricalComparison() {
+  const [caseId, setCaseId] = useState(comparisonData.cases[0].id);
+  const [raw, setRaw] = useState("1");
+  const scenario = comparisonData.cases.find(item => item.id === caseId) ?? comparisonData.cases[0];
+  const parsed = parseLocalizedNumber(raw);
+  const results = scenario.rows.map(row => parsed !== null && parsed >= 0 ? convertQuantity(parsed, row.factor, 1) : null);
+  const invalid = parsed === null || parsed < 0 || results.some(value => value === null);
+  const sources: Record<string, {label: string; url: string}> = comparisonData.sources;
+  const max = invalid ? 0 : Math.max(...results.map(value => value ?? 0));
+  return (
+    <section className="comparison-section" id="comparison" aria-labelledby="comparison-title">
+      <div className="section-heading compact">
+        <p className="eyebrow"><span>04</span> Συγκριτική μετρολογία</p>
+        <div><h2 id="comparison-title">Πρότυπα και ανακατασκευές.</h2><p>Παράλληλη ανάγνωση των μετρολογικών πινάκων, με διακριτή προέλευση κάθε τιμής.</p></div>
+      </div>
+      <div className="comparison-controls">
+        <label htmlFor="comparison-case">Αντικείμενο σύγκρισης
+          <select id="comparison-case" value={caseId} onChange={event => {setCaseId(event.target.value); setRaw("1");}}>
+            {comparisonData.cases.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </select>
+        </label>
+        <label htmlFor="comparison-quantity">{scenario.inputLabel}
+          <input id="comparison-quantity" inputMode="decimal" value={raw} onChange={event => setRaw(event.target.value)} aria-invalid={invalid} aria-describedby={invalid ? "comparison-error" : undefined} />
+        </label>
+        <button type="button" onClick={() => setRaw("1")}>Επαναφορά ποσότητας</button>
+      </div>
+      {invalid && <p id="comparison-error" role="status">Εισαγάγετε μη αρνητικό, έγκυρο αριθμό εντός των αριθμητικών ορίων.</p>}
+      <p className="comparison-note">{scenario.note}</p>
+      <div className="comparison-results" aria-live="polite">
+        {scenario.rows.map((row, index) => {
+          const value = results[index];
+          const source = row.source ? sources[row.source] : null;
+          return <article className="comparison-row" key={row.label}>
+            <h3>{row.label}</h3>
+            <p>{row.relation}</p>
+            <p className="comparison-number"><strong>{invalid || value === null ? "—" : formatValue(value)}</strong> {scenario.symbol}</p>
+            <div className="comparison-track" aria-hidden="true"><div style={{width: !invalid && max > 0 && value !== null ? `${value / max * 100}%` : "0%"}} /></div>
+            <p>{row.scope}</p>
+            {source && <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>}
+          </article>;
+        })}
+      </div>
+      <p className="comparison-disclaimer">Η ενότητα είναι ανεξάρτητη από τον βασικό μετατροπέα. Οι συγκρίσεις δεν τροποποιούν τις τιμές του καταλόγου και δεν συνιστούν πιστοποίηση ιστορικών μετρήσεων.</p>
+    </section>
+  );
+}
+
 function groupedOptions(units: Unit[]) {
   return {
     modern: units.filter((unit) => unit.kind === "modern"),
@@ -390,6 +438,7 @@ export default function Home() {
         <nav aria-label="Κύρια πλοήγηση">
           <a href="#converter">Μετατροπέας</a>
           <a href="#catalog">Κατάλογος</a>
+          <a href="#comparison">Συγκρίσεις</a>
           <a href="#method">Μεθοδολογία</a>
         </nav>
       </header>
@@ -584,9 +633,11 @@ export default function Home() {
         </div>
       </section>
 
+      <HistoricalComparison />
+
       <section className="method-section" id="method" aria-labelledby="method-title">
         <div className="method-intro">
-          <p className="eyebrow"><span>04</span> Μεθοδολογία</p>
+          <p className="eyebrow"><span>05</span> Μεθοδολογία</p>
           <h2 id="method-title">Η ακρίβεια αρχίζει από την αμφιβολία.</h2>
           <p>
             Το αρχείο του project διατηρεί πολύτιμες αναλογίες ελληνικών και
