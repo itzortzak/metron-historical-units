@@ -1311,3 +1311,20 @@ footer > a:last-child {
 .unit-evidence p { margin: 6px 0; }
 .evidence-status { font-weight: 700; color: var(--ink); }
 .unit-card { align-self: start; }
+
+/* Comparative metrology laboratory */
+.comparison-section { padding: clamp(32px, 6vw, 88px) max(5vw, 18px); background: var(--paper-light); color: var(--ink); scroll-margin-top: 20px; }
+.comparison-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin: 24px 0; }
+.comparison-controls label { display: grid; gap: 6px; min-width: 0; flex: 1 1 220px; font-weight: 650; }
+.comparison-controls input, .comparison-controls select, .comparison-controls button { min-height: 44px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }
+.comparison-controls button { cursor: pointer; }
+.comparison-note, .comparison-disclaimer { padding: 14px; border-left: 3px solid var(--cinnabar-dark); color: var(--ink-soft); }
+.comparison-results { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 16px; margin: 24px 0; }
+.comparison-row { min-width: 0; border: 1px solid var(--line); padding: 18px; overflow-wrap: anywhere; }
+.comparison-row h3 { margin: 0 0 8px; font-weight: 700; }
+.comparison-row p { margin: 8px 0; }
+.comparison-number { font-variant-numeric: tabular-nums; font-size: clamp(20px,3vw,32px); }
+.comparison-track { height: 10px; background: var(--paper-deep); margin: 16px 0; }
+.comparison-track > div { height: 100%; background: var(--cinnabar-dark); }
+.comparison-row a { color: var(--cinnabar-dark); text-decoration: underline; font-size: 13px; }
+#comparison-error { font-weight: 700; color: var(--cinnabar-dark); }
