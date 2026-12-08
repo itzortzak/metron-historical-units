@@ -281,7 +281,7 @@ function unitExport(unit:Unit, category:Category) {
     base_symbol:category.baseSymbol, factor:unit.toBase, relation:unit.relation??null, note:unit.note,
     evidence_status:evidence?.status??null, region:evidence?.region??null, period:evidence?.period??null, use:evidence?.use??null,
     evidence_scope:evidence?.scope??null, references:evidence?.refs.map(ref=>({...ref,...evidenceSources[ref.source]}))??[],
-    alternatives:evidence?.alternatives.map(alt=>({...alt,...evidenceSources[alt.source]}))??[]};
+    alternatives:evidence?.alternatives.map(alt=>({...alt,reference:evidenceSources[alt.source]}))??[]};
 }
 const unitColumns=["id","name","name_en","symbol","category","system","kind","base_symbol","factor","relation","note","evidence_status","region","period","use","evidence_scope","references","alternatives"];
 
@@ -450,7 +450,7 @@ function ArchitectureLab() {
       <details className="unit-evidence"><summary>{t("Μεθοδολογία και περιορισμοί","Methodology and limitations")}</summary>
         <p>{t("Διαφορά = μετρημένη − ανασυντεθειμένη διάσταση. Η σχετική απόκλιση διαιρεί την απόλυτη διαφορά με τη μετρημένη διάσταση. Η RMS είναι η τετραγωνική μέση ρίζα των διαφορών και χρησιμοποιεί ίσο βάρος για όλες τις μετρήσεις.","Residual = measured minus reconstructed dimension. Relative deviation divides the absolute residual by the measured dimension. RMS is the root mean square of equally weighted residuals.")}</p>
         <p>{t("Η ανοχή είναι επιλογή του ερευνητή, όχι στατιστικό διάστημα εμπιστοσύνης. Μικρότερο κλασματικό βήμα αυξάνει τις διαθέσιμες λύσεις. Ίσοι συντελεστές παράγουν ίσα αποτελέσματα και δεν διακρίνουν ιστορικά συστήματα. Δεν πραγματοποιείται αυτόματη αναγνώριση προτύπου.","Tolerance is a researcher-selected threshold, not a confidence interval. Finer subdivisions increase the number of possible fits. Equal coefficients give equal results and cannot distinguish historical systems. No automatic attribution is performed.")}</p>
-        <p>Για το μακρό πρότυπο, βλ. <a href={SOURCES.wilsonJones} target="_blank" rel="noreferrer">Wilson Jones (2000), σ. 73–93</a>. Οι τιμές των υπόλοιπων προτύπων προέρχονται από τον υπάρχοντα κατάλογο του ΜΕΤΡΟΝ.</p>
+        <p lang="el">Για το μακρό πρότυπο, βλ. <a href={SOURCES.wilsonJones} target="_blank" rel="noreferrer">Wilson Jones (2000), σ. 73–93</a>. Οι τιμές των υπόλοιπων προτύπων προέρχονται από τον υπάρχοντα κατάλογο του ΜΕΤΡΟΝ.</p>
       </details>
     </section>
   );
@@ -679,7 +679,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
                 aria-invalid={inputValue === null || outsideRange}
                 aria-describedby={inputValue === null || outsideRange ? "quantity-help value-error" : "quantity-help"}
               />
-              <small id="quantity-help">{t("Π.χ. 1.234,56 · 1,234.56 · 1,25e-8. Το κόμμα μόνο του δηλώνει δεκαδικά ψηφία.","E.g. 1.234,56 · 1,234.56 · 1,25e-8. A single comma is a decimal separator.")}</small>
+              <small id="quantity-help">{t("Π.χ. 1.234,56 · 1,234.56 · 1,25e-8. Το κόμμα μόνο του δηλώνει δεκαδικά ψηφία.","E.g. 1.234,56 · 1,234.56 · 1,25e-8. A single comma is decimal; Greek-style groups of three digits separated by dots are thousands (e.g. 1.234 = 1234). Use 1,234 for a decimal 1.234.")}</small>
               {(inputValue === null || outsideRange) && (
                 <small id="value-error" className="field-error">{outsideRange ? t("Το αποτέλεσμα υπερβαίνει τα αριθμητικά όρια της εφαρμογής.","The result exceeds numerical limits.") : t("Γράψε έναν έγκυρο αριθμό.","Enter a valid number.")}</small>
               )}
@@ -811,7 +811,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
         <div className="method-intro">
           <p className="eyebrow"><span>06</span> {t("Μεθοδολογία","Methodology")}</p>
           <h2 id="method-title">{t("Η ακρίβεια αρχίζει από την αμφιβολία.","Precision begins with doubt.")}</h2>
-          <p>
+          <p lang="el">
             Το αρχείο του project διατηρεί πολύτιμες αναλογίες ελληνικών και
             ρωμαϊκών μονάδων από τους πίνακες του Arbuthnot, όπως μεταφέρθηκαν
             στην <em>Encyclopédie</em>. Οι απόλυτες τιμές SI εδώ αγκυρώνονται σε
@@ -853,7 +853,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
         </div>
         <div className="source-caveat">
           <strong>{t("Σημείωση πηγής.","Source note.")}</strong>
-          <p>
+          <p lang="el">
             Ο πίνακας ξηρών του αρχείου του project δίνει 1 μέδιμνο = 144 κοτύλες,
             ενώ η συνεκτική νεότερη αττική ανακατασκευή χρησιμοποιεί 192. Ο μετατροπέας
             υιοθετεί τη δεύτερη και διατηρεί τη διαφορά ορατή — δεν τη διορθώνει σιωπηρά.
@@ -862,8 +862,8 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
       </section>
 
       <details className="app-citation"><summary>{t("Σχετικά με την εφαρμογή · Παραπομπή","About · Citation")}</summary>
-        <p>Ιωάννης Κ. Τζωρτζακάκης · Έκδοση 2</p>
-        <p>Μετατροπή μονάδων και σύγκριση των ιστορικών ανασυνθέσεων με τις ακριβείς σύγχρονες ισοδυναμίες.</p>
+        <p>{t("Ιωάννης Κ. Τζωρτζακάκης · Δημοσιευμένη έκδοση 2","Ioannis K. Tzortzakakis · Published edition 2")}</p>
+        <p>{t("Μετατροπή μονάδων και σύγκριση των ιστορικών ανασυνθέσεων με τις ακριβείς σύγχρονες ισοδυναμίες.","Convert units and compare historical reconstructions with defined modern equivalents.")}</p>
         <p>Τζωρτζακάκης, Ι. Κ. (2026). <cite>ΜΕΤΡΟΝ — Historical Units</cite> (έκδοση 2) [Λογισμικό].</p>
         <p><a href="https://github.com/itzortzak/metron-historical-units/releases">{t("Αρχείο εκδόσεων","Release archive")}</a> · <a href="https://doi.org/10.5281/zenodo.24794123">{t("DOI έκδοσης","Release DOI")}</a> · <a href="https://github.com/itzortzak/metron-historical-units/blob/main/README.md">{t("Βιβλιογραφία του μετατροπέα.","Converter bibliography.")}</a></p>
       </details>
