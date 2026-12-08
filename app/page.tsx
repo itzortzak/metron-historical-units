@@ -358,17 +358,17 @@ function HistoricalComparison() {
         <button type="button" onClick={() => setRaw("1")}>{t("Επαναφορά ποσότητας","Reset quantity")}</button>
       </div>
       {invalid && <p id="comparison-error" role="status">{t("Εισαγάγετε μη αρνητικό, έγκυρο αριθμό εντός των αριθμητικών ορίων.","Enter a valid non-negative number within numerical limits.")}</p>}
-      <p className="comparison-note" lang="el">{scenario.note}</p>
+      <p className="comparison-note" lang={locale}>{scholarlyText(scenario.note,locale)}</p>
       <div className="comparison-results" aria-live="polite">
         {scenario.rows.map((row, index) => {
           const value = results[index];
           const source = row.source ? sources[row.source] : null;
           return <article className="comparison-row" key={row.label}>
             <h3>{locale==="en"?comparisonLabels[scenario.id].rows[index]:row.label}</h3>
-            <p lang="el">{row.relation}</p>
-            <p className="comparison-number"><strong>{invalid || value === null ? "—" : f(value)}</strong> {scenario.symbol}</p>
+            <p lang={locale}>{scholarlyText(row.relation,locale)}</p>
+            <p className="comparison-number"><strong>{invalid || value === null ? "—" : f(value)}</strong> {scholarlyText(scenario.symbol,locale)}</p>
             <div className="comparison-track" aria-hidden="true"><div style={{width: !invalid && max > 0 && value !== null ? `${value / max * 100}%` : "0%"}} /></div>
-            <p lang="el">{row.scope}</p>
+            <p lang={locale}>{scholarlyText(row.scope,locale)}</p>
             {source && <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>}
           </article>;
         })}
@@ -383,7 +383,7 @@ function ArchitectureLab() {
   const {locale,t}=useLanguage();
   const f=(value:number)=>formatValue(value,locale);
   const [dimensions, setDimensions] = useState("29,6\n14,8\n2,96");
-  const [labels, setLabels] = useState("Ενδεικτικό μήκος\nΕνδεικτικό πλάτος\nΕνδεικτικό μέλος");
+  const [labels, setLabels] = useState("");
   const [inputUnit, setInputUnit] = useState("m");
   const [subdivisions, setSubdivisions] = useState(1);
   const [tolerance, setTolerance] = useState("1");
@@ -436,7 +436,7 @@ function ArchitectureLab() {
       <div className="comparison-controls">
         <label className="architecture-check"><span><input type="checkbox" checked={customEnabled} onChange={event=>setCustomEnabled(event.target.checked)} /> {t("Προσθήκη υποθετικού προτύπου","Add a hypothetical standard")}</span></label>
         {customEnabled && <label htmlFor="architecture-custom">{t("Μήκος υποθετικού ποδός (m)","Hypothetical foot length (m)")}<input id="architecture-custom" inputMode="decimal" value={custom} onChange={event=>setCustom(event.target.value)} /></label>}
-        <button type="button" onClick={()=>{setDimensions("29,6\n14,8\n2,96");setLabels("Ενδεικτικό μήκος\nΕνδεικτικό πλάτος\nΕνδεικτικό μέλος");setInputUnit("m");setSubdivisions(1);setTolerance("1");setCustom("");setCustomEnabled(false);}}>{t("Επαναφορά παραδείγματος","Reset example")}</button>
+        <button type="button" onClick={()=>{setDimensions("29,6\n14,8\n2,96");setLabels("");setInputUnit("m");setSubdivisions(1);setTolerance("1");setCustom("");setCustomEnabled(false);}}>{t("Επαναφορά παραδείγματος","Reset example")}</button>
       </div>
       {invalid ? <p id="architecture-error" role="status">{t("Ελέγξτε τις θετικές διαστάσεις, την ανοχή και το προσαρμοσμένο πρότυπο. Επιτρέπονται έως 100 έγκυρες μετρήσεις εντός των αριθμητικών ορίων.","Check positive dimensions, tolerance and the custom standard. Up to 100 valid measurements are supported.")}</p> :
         <div className="architecture-results">
@@ -453,7 +453,7 @@ function ArchitectureLab() {
       <details className="unit-evidence"><summary>{t("Μεθοδολογία και περιορισμοί","Methodology and limitations")}</summary>
         <p>{t("Διαφορά = μετρημένη − ανασυντεθειμένη διάσταση. Η σχετική απόκλιση διαιρεί την απόλυτη διαφορά με τη μετρημένη διάσταση. Η RMS είναι η τετραγωνική μέση ρίζα των διαφορών και χρησιμοποιεί ίσο βάρος για όλες τις μετρήσεις.","Residual = measured minus reconstructed dimension. Relative deviation divides the absolute residual by the measured dimension. RMS is the root mean square of equally weighted residuals.")}</p>
         <p>{t("Η ανοχή είναι επιλογή του ερευνητή, όχι στατιστικό διάστημα εμπιστοσύνης. Μικρότερο κλασματικό βήμα αυξάνει τις διαθέσιμες λύσεις. Ίσοι συντελεστές παράγουν ίσα αποτελέσματα και δεν διακρίνουν ιστορικά συστήματα. Δεν πραγματοποιείται αυτόματη αναγνώριση προτύπου.","Tolerance is a researcher-selected threshold, not a confidence interval. Finer subdivisions increase the number of possible fits. Equal coefficients give equal results and cannot distinguish historical systems. No automatic attribution is performed.")}</p>
-        <p lang="el">Για το μακρό πρότυπο, βλ. <a href={SOURCES.wilsonJones} target="_blank" rel="noreferrer">Wilson Jones (2000), σ. 73–93</a>. Οι τιμές των υπόλοιπων προτύπων προέρχονται από τον υπάρχοντα κατάλογο του ΜΕΤΡΟΝ.</p>
+        <p>{t("Για το μακρό πρότυπο, βλ.","For the long standard, see")} <a href={SOURCES.wilsonJones} target="_blank" rel="noreferrer">Wilson Jones (2000), {t("σ.","pp.")} 73–93</a>. {t("Οι τιμές των υπόλοιπων προτύπων προέρχονται από τον υπάρχοντα κατάλογο του ΜΕΤΡΟΝ.","Other values are drawn from the existing METRON catalogue.")}</p>
       </details>
     </section>
   );
@@ -639,7 +639,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
         </div>
       </section>
 
-      {locale==="en" && <p className="language-notice" lang="en">English interface and catalogue commentary. Original Greek source terminology and some comparison descriptions are retained.</p>}
+      {locale==="en" && <p className="language-notice" lang="en">English interface, catalogue commentary and comparative metrology. Original historical terminology and bibliographic titles are retained.</p>}
       <section className="converter-section" id="converter" aria-labelledby="converter-title">
         <div className="section-heading">
           <p className="eyebrow"><span>02</span> {t("Μετατροπέας","Converter")}</p>
@@ -814,12 +814,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
         <div className="method-intro">
           <p className="eyebrow"><span>06</span> {t("Μεθοδολογία","Methodology")}</p>
           <h2 id="method-title">{t("Η ακρίβεια αρχίζει από την αμφιβολία.","Precision begins with doubt.")}</h2>
-          <p lang="el">
-            Το αρχείο του project διατηρεί πολύτιμες αναλογίες ελληνικών και
-            ρωμαϊκών μονάδων από τους πίνακες του Arbuthnot, όπως μεταφέρθηκαν
-            στην <em>Encyclopédie</em>. Οι απόλυτες τιμές SI εδώ αγκυρώνονται σε
-            νεότερη αρχαιολογική και μετρολογική βιβλιογραφία.
-          </p>
+          <p>{t("Το αρχείο του project διατηρεί πολύτιμες αναλογίες ελληνικών και ρωμαϊκών μονάδων από τους πίνακες του Arbuthnot, όπως μεταφέρθηκαν στην Encyclopédie. Οι απόλυτες τιμές SI εδώ αγκυρώνονται σε νεότερη αρχαιολογική και μετρολογική βιβλιογραφία.","The project preserves ratios of Greek and Roman measures from Arbuthnot’s tables as transmitted in the Encyclopédie. Absolute SI values use modern archaeological and metrological reference values.")}</p>
         </div>
         <div className="method-grid">
           <article>
@@ -856,11 +851,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
         </div>
         <div className="source-caveat">
           <strong>{t("Σημείωση πηγής.","Source note.")}</strong>
-          <p lang="el">
-            Ο πίνακας ξηρών του αρχείου του project δίνει 1 μέδιμνο = 144 κοτύλες,
-            ενώ η συνεκτική νεότερη αττική ανακατασκευή χρησιμοποιεί 192. Ο μετατροπέας
-            υιοθετεί τη δεύτερη και διατηρεί τη διαφορά ορατή — δεν τη διορθώνει σιωπηρά.
-          </p>
+          <p>{t("Ο πίνακας ξηρών του αρχείου του project δίνει 1 μέδιμνο = 144 κοτύλες, ενώ η συνεκτική νεότερη αττική ανακατασκευή χρησιμοποιεί 192. Ο μετατροπέας υιοθετεί τη δεύτερη και διατηρεί τη διαφορά ορατή.","The project’s historical dry-measure table gives 1 medimnos = 144 kotylai, whereas the modern Attic reconstruction uses 192. The converter adopts the latter while keeping the discrepancy visible.")}</p>
         </div>
       </section>
 
