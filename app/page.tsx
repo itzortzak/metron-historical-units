@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect, createContext, useContext } from "react";
 import { toCsv, toJson } from "./research-export.mjs";
 import evidenceData from "./unit-evidence.json";
 import englishLabels from "./english-labels.json";
+import englishScholarship from "./english-scholarship.json";
 import comparisonData from "./comparison-cases.json";
 import { analyseSeries } from "./architecture-metrology.mjs";
 import { parseLocalizedNumber, convertQuantity, normalizeSearch } from "./parse-number.mjs";
@@ -255,6 +256,8 @@ function useLanguage() { const locale = useContext(LocaleContext); return {local
 const englishUnits:Record<string,string>=englishLabels.units;
 const englishSystems:Record<string,string>=englishLabels.systems;
 const englishCategories:Record<string,{name:string;short:string;description:string;catalogTitle:string;baseName:string;examples:string[]}>=englishLabels.category;
+const scholarship:Record<string,string>=englishScholarship;
+function scholarlyText(value:string,locale:Locale){return locale==="en"?(scholarship[value]??value):value;}
 function displayUnit(unit:Unit,locale:Locale) {
   return locale==="el"?unit.name:(englishUnits[unit.id]??unit.name)+(unit.kind==="historical" && /[\u0370-\u03ff\u1f00-\u1fff]/u.test(unit.name)?" · "+unit.name:"");
 }
@@ -277,13 +280,13 @@ function ExportButtons({kind, columns, rows, payload, disabled=false}: {kind:str
 
 function unitExport(unit:Unit, category:Category) {
   const evidence=evidenceRecords[unit.id];
-  return {id:unit.id, name:unit.name, name_en:englishUnits[unit.id], symbol:unit.symbol, category:category.id, system:unit.system, kind:unit.kind,
+  return {id:unit.id, name:unit.name, name_en:englishUnits[unit.id], note_en:scholarlyText(unit.note,"en"), relation_en:unit.relation?scholarlyText(unit.relation,"en"):null, symbol:unit.symbol, category:category.id, system:unit.system, kind:unit.kind,
     base_symbol:category.baseSymbol, factor:unit.toBase, relation:unit.relation??null, note:unit.note,
     evidence_status:evidence?.status??null, region:evidence?.region??null, period:evidence?.period??null, use:evidence?.use??null,
     evidence_scope:evidence?.scope??null, references:evidence?.refs.map(ref=>({...ref,...evidenceSources[ref.source]}))??[],
     alternatives:evidence?.alternatives.map(alt=>({...alt,reference:evidenceSources[alt.source]}))??[]};
 }
-const unitColumns=["id","name","name_en","symbol","category","system","kind","base_symbol","factor","relation","note","evidence_status","region","period","use","evidence_scope","references","alternatives"];
+const unitColumns=["id","name","name_en","note_en","relation_en","symbol","category","system","kind","base_symbol","factor","relation","note","evidence_status","region","period","use","evidence_scope","references","alternatives"];
 
 function UnitEvidence({ unit, baseSymbol }: { unit: Unit; baseSymbol: string }) {
   const {locale,t}=useLanguage();
@@ -297,21 +300,21 @@ function UnitEvidence({ unit, baseSymbol }: { unit: Unit; baseSymbol: string }) 
       <summary>{t("Δελτίο τεκμηρίωσης","Evidence dossier")}</summary>
       <p className="evidence-status">{status}</p>
       <dl>
-        <dt>{t("Πρότυπο / περιοχή","Standard / region")}</dt><dd lang="el">{record.region}</dd>
-        <dt>{t("Χρονολόγηση","Dating")}</dt><dd lang="el">{record.period}</dd>
-        <dt>{t("Χρήση","Use")}</dt><dd lang="el">{record.use}</dd>
-        <dt>{t("Σχέση","Relationship")}</dt><dd lang="el">{unit.relation ?? unit.note}</dd>
+        <dt>{t("Πρότυπο / περιοχή","Standard / region")}</dt><dd lang={locale}>{scholarlyText(record.region,locale)}</dd>
+        <dt>{t("Χρονολόγηση","Dating")}</dt><dd lang={locale}>{scholarlyText(record.period,locale)}</dd>
+        <dt>{t("Χρήση","Use")}</dt><dd lang={locale}>{scholarlyText(record.use,locale)}</dd>
+        <dt>{t("Σχέση","Relationship")}</dt><dd lang={locale}>{scholarlyText(unit.relation ?? unit.note,locale)}</dd>
         <dt>{t("Τιμή του μοντέλου","Model value")}</dt><dd>{unit.kind === "historical" ? "≈ " : "= "}{number.format(unit.toBase)} {baseSymbol}</dd>
-        <dt>{t("Όρια τεκμηρίωσης","Evidence limitations")}</dt><dd lang="el">{record.scope}</dd>
+        <dt>{t("Όρια τεκμηρίωσης","Evidence limitations")}</dt><dd lang={locale}>{scholarlyText(record.scope,locale)}</dd>
       </dl>
       <h4>{t("Πηγές και αντικείμενο τεκμηρίωσης","Sources and scope of evidence")}</h4>
       {record.refs.length ? <ul>{record.refs.map((ref) => {
         const source = evidenceSources[ref.source];
-        return <li key={ref.source}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a><p lang="el">{ref.scope}</p></li>;
+        return <li key={ref.source}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a><p lang={locale}>{scholarlyText(ref.scope,locale)}</p></li>;
       })}</ul> : <p>{t("Δεν έχει ακόμη καταχωριστεί ειδική επαληθευμένη πηγή.","No specific verified source has yet been recorded.")}</p>}
       <h4>{t("Εναλλακτικές δημοσιευμένες εκτιμήσεις","Alternative published estimates")}</h4>
       {record.alternatives.length ? <ul>{record.alternatives.map((item, index) => (
-        <li key={index}><strong>{item.value !== undefined ? number.format(item.value) : `${number.format(item.min!)}–${number.format(item.max!)}`} {baseSymbol}</strong> — <span lang="el">{item.label}</span> (<a href={evidenceSources[item.source].url} target="_blank" rel="noreferrer">{evidenceSources[item.source].label}</a>).</li>
+        <li key={index}><strong>{item.value !== undefined ? number.format(item.value) : `${number.format(item.min!)}–${number.format(item.max!)}`} {baseSymbol}</strong> — <span lang={locale}>{scholarlyText(item.label,locale)}</span> (<a href={evidenceSources[item.source].url} target="_blank" rel="noreferrer">{evidenceSources[item.source].label}</a>).</li>
       ))}</ul> : <p>{t("Δεν έχουν καταχωριστεί εναλλακτικές τιμές.","No alternative values recorded.")}</p>}
       {unit.kind === "historical" && <p>{t("Τα ψηφία του συντελεστή αποτυπώνουν το μοντέλο υπολογισμού και όχι την ακρίβεια ιστορικής μέτρησης. Οι εναλλακτικές τιμές δεν αλλάζουν τη μετατροπή.","The coefficient's digits represent the computational model, not historical measurement precision. Alternatives do not affect conversion.")}</p>}
     </details>
@@ -636,7 +639,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
         </div>
       </section>
 
-      {locale==="en" && <p className="language-notice" lang="en">English interface and unit labels. Scholarly notes, historical source excerpts and some comparison descriptions remain in Greek.</p>}
+      {locale==="en" && <p className="language-notice" lang="en">English interface and catalogue commentary. Original Greek source terminology and some comparison descriptions are retained.</p>}
       <section className="converter-section" id="converter" aria-labelledby="converter-title">
         <div className="section-heading">
           <p className="eyebrow"><span>02</span> {t("Μετατροπέας","Converter")}</p>
@@ -728,15 +731,15 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
             <div className="selected-unit-note">
               <span>{displaySystem(fromUnit.system,locale)}</span>
               <h3>{displayUnit(fromUnit,locale)}</h3>
-              {fromUnit.relation && <p className="unit-relation" lang="el">{fromUnit.relation}</p>}
-              <p lang="el">{fromUnit.note}</p>
+              {fromUnit.relation && <p className="unit-relation" lang={locale}>{scholarlyText(fromUnit.relation,locale)}</p>}
+              <p lang={locale}>{scholarlyText(fromUnit.note,locale)}</p>
             </div>
             {fromId !== toId && (
               <div className="selected-unit-note">
                 <span>{t("Μονάδα προορισμού","Target unit")} · {displaySystem(toUnit.system,locale)}</span>
                 <h3>{displayUnit(toUnit,locale)}</h3>
-                {toUnit.relation && <p className="unit-relation" lang="el">{toUnit.relation}</p>}
-                <p lang="el">{toUnit.note}</p>
+                {toUnit.relation && <p className="unit-relation" lang={locale}>{scholarlyText(toUnit.relation,locale)}</p>}
+                <p lang={locale}>{scholarlyText(toUnit.note,locale)}</p>
               </div>
             )}
             <p className="conversion-line">{t("Η αριθμητική εμφάνιση στρογγυλοποιείται έως 9 σημαντικά ψηφία.","Displayed numbers are rounded to up to 9 significant figures.")}</p>
@@ -786,7 +789,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
                   </div>
                   <strong>{unit.symbol}</strong>
                 </div>
-                <p lang="el">{unit.note}</p>
+                <p lang={locale}>{scholarlyText(unit.note,locale)}</p>
                 <div className="unit-equivalent">
                   <span>{unit.kind === "historical" ? "≈" : "="}</span>
                   <strong>{(locale==="en"?new Intl.NumberFormat("en-GB",{maximumSignificantDigits:unit.kind==="historical"?4:15}):unit.kind === "historical" ? historicalFormatter : catalogFormatter).format(unit.toBase)}</strong>
@@ -862,10 +865,10 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
       </section>
 
       <details className="app-citation"><summary>{t("Σχετικά με την εφαρμογή · Παραπομπή","About · Citation")}</summary>
-        <p>{t("Ιωάννης Κ. Τζωρτζακάκης · Δημοσιευμένη έκδοση 2","Ioannis K. Tzortzakakis · Published edition 2")}</p>
+        <p>{t("Ιωάννης Κ. Τζωρτζακάκης · Έκδοση 3.0.0","Ioannis K. Tzortzakakis · Version 3.0.0")}</p>
         <p>{t("Μετατροπή μονάδων και σύγκριση των ιστορικών ανασυνθέσεων με τις ακριβείς σύγχρονες ισοδυναμίες.","Convert units and compare historical reconstructions with defined modern equivalents.")}</p>
-        <p>Τζωρτζακάκης, Ι. Κ. (2026). <cite>ΜΕΤΡΟΝ — Historical Units</cite> (έκδοση 2) [Λογισμικό].</p>
-        <p><a href="https://github.com/itzortzak/metron-historical-units/releases">{t("Αρχείο εκδόσεων","Release archive")}</a> · <a href="https://doi.org/10.5281/zenodo.24794123">{t("DOI έκδοσης","Release DOI")}</a> · <a href="https://github.com/itzortzak/metron-historical-units/blob/main/README.md">{t("Βιβλιογραφία του μετατροπέα.","Converter bibliography.")}</a></p>
+        <p>{t("Τζωρτζακάκης, Ι. Κ. (2026).","Tzortzakakis, I. K. (2026).")} <cite>ΜΕΤΡΟΝ — Historical Units</cite> {t("(έκδοση 3.0.0) [Λογισμικό].","(Version 3.0.0) [Software].")}</p>
+        <p><a href="https://github.com/itzortzak/metron-historical-units/releases">{t("Αρχείο εκδόσεων","Release archive")}</a> · <a href="https://doi.org/10.5281/zenodo.24794123">{t("DOI προηγούμενης έκδοσης (v2)","Previous release DOI (v2)") }</a> · <a href="https://github.com/itzortzak/metron-historical-units/blob/main/README.md">{t("Βιβλιογραφία του μετατροπέα.","Converter bibliography.")}</a></p>
       </details>
 
       <footer>
