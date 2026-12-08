@@ -25,3 +25,15 @@ test("JSON preserves nested provenance and unrounded values",()=>{
  assert.equal(out.schema_version,1);assert.equal(out.kind,"catalog");assert.deepEqual(out.data,data);
  assert.ok(Number.isFinite(Date.parse(out.generated_at)));
 });
+
+import { runInNewContext } from "node:vm";
+test("English scholarly translations cover catalogue, evidence and comparison text",async()=>{
+ const tr=JSON.parse(await readFile(new URL("../app/english-scholarship.json",import.meta.url),"utf8"));
+ const source=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+ const literal=source.match(/const categories: Category\[\] = (\[[\s\S]*?\n\]);\s*const numberFormatter/);
+ assert.ok(literal);
+ const cats=runInNewContext("("+literal[1]+")",Object.create(null),{timeout:1000,contextCodeGeneration:{strings:false,wasm:false}});
+ const cases=JSON.parse(await readFile(new URL("../app/comparison-cases.json",import.meta.url),"utf8"));
+ const fields=[...cats.flatMap(c=>c.units.flatMap(u=>[u.note,u.relation].filter(Boolean))),...Object.values(evidence.records).flatMap(r=>[r.region,r.period,r.use,r.scope,...r.refs.map(x=>x.scope),...r.alternatives.map(x=>x.label)]),...cases.cases.flatMap(c=>[c.note,c.symbol,...c.rows.flatMap(r=>[r.relation,r.scope])])];
+ for(const field of fields)assert.ok(tr[field]?.trim(),"Missing translation: "+field);
+});
