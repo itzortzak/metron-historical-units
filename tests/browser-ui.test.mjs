@@ -59,6 +59,17 @@ test("static converter interaction on desktop and small mobile screens", { timeo
         assert.equal(await dossier.getAttribute("open"), "");
         await dossier.getByRole("link", { name: /Wilson Jones/ }).waitFor({ state: "visible" });
         await dossier.locator("summary").click();
+        const comparison = page.locator("#comparison");
+        const values = comparison.locator(".comparison-number strong");
+        assert.deepEqual(await values.allTextContents(), ["144","144","192"]);
+        await comparison.locator("#comparison-quantity").fill("2");
+        assert.deepEqual(await values.allTextContents(), ["288","288","384"]);
+        await comparison.locator("#comparison-quantity").fill("-1");
+        await comparison.locator("#comparison-error").waitFor();
+        assert.deepEqual(await values.allTextContents(), ["—","—","—"]);
+        await comparison.locator("#comparison-case").selectOption("foot");
+        assert.deepEqual(await values.allTextContents(), ["0,296","0,327"]);
+        assert.equal(await quantity.inputValue(),"1");
         await page.locator("#catalog-kind").selectOption("historical");
         await page.locator("#catalog-query").fill("ΠΗΧΥΣ");
         await page.getByRole("button", { name: "Χρήση Πῆχυς ως μονάδας προέλευσης", exact: true }).click();
