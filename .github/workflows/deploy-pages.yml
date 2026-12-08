@@ -37,7 +37,7 @@ jobs:
         run: npm ci
 
       - name: Numeric regression tests
-        run: node --test tests/numeric.test.mjs tests/metrology.test.mjs tests/evidence.test.mjs
+        run: node --test tests/numeric.test.mjs tests/metrology.test.mjs tests/evidence.test.mjs tests/comparison.test.mjs
 
       - name: Build static site
         env:
