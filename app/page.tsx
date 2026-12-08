@@ -232,12 +232,12 @@ const historicalFormatter = new Intl.NumberFormat("el-GR", {
   maximumSignificantDigits: 4,
 });
 
-function formatValue(value: number) {
+function formatValue(value: number, locale:"el"|"en"="el") {
   const absolute = Math.abs(value);
   if ((absolute > 0 && absolute < 0.000001) || absolute >= 1_000_000_000) {
-    return value.toExponential(8).replace(".", ",");
+    return locale==="en"?value.toExponential(8):value.toExponential(8).replace(".", ",");
   }
-  return numberFormatter.format(value);
+  return locale==="en"?new Intl.NumberFormat("en-GB",{maximumSignificantDigits:9}).format(value):numberFormatter.format(value);
 }
 
 type Evidence = {
@@ -277,16 +277,17 @@ function ExportButtons({kind, columns, rows, payload, disabled=false}: {kind:str
 
 function unitExport(unit:Unit, category:Category) {
   const evidence=evidenceRecords[unit.id];
-  return {id:unit.id, name:unit.name, symbol:unit.symbol, category:category.id, system:unit.system, kind:unit.kind,
+  return {id:unit.id, name:unit.name, name_en:englishUnits[unit.id], symbol:unit.symbol, category:category.id, system:unit.system, kind:unit.kind,
     base_symbol:category.baseSymbol, factor:unit.toBase, relation:unit.relation??null, note:unit.note,
     evidence_status:evidence?.status??null, region:evidence?.region??null, period:evidence?.period??null, use:evidence?.use??null,
     evidence_scope:evidence?.scope??null, references:evidence?.refs.map(ref=>({...ref,...evidenceSources[ref.source]}))??[],
     alternatives:evidence?.alternatives.map(alt=>({...alt,...evidenceSources[alt.source]}))??[]};
 }
-const unitColumns=["id","name","symbol","category","system","kind","base_symbol","factor","relation","note","evidence_status","region","period","use","evidence_scope","references","alternatives"];
+const unitColumns=["id","name","name_en","symbol","category","system","kind","base_symbol","factor","relation","note","evidence_status","region","period","use","evidence_scope","references","alternatives"];
 
 function UnitEvidence({ unit, baseSymbol }: { unit: Unit; baseSymbol: string }) {
   const {locale,t}=useLanguage();
+  const number=locale==="en"?new Intl.NumberFormat("en-GB",{maximumSignificantDigits:15}):catalogFormatter;
   const record = evidenceRecords[unit.id];
   if (!record) return null;
   const status = record.status === "defined" ? t("Σύγχρονος ορισμός / σχέση","Modern definition / relationship") :
@@ -300,7 +301,7 @@ function UnitEvidence({ unit, baseSymbol }: { unit: Unit; baseSymbol: string }) 
         <dt>{t("Χρονολόγηση","Dating")}</dt><dd lang="el">{record.period}</dd>
         <dt>{t("Χρήση","Use")}</dt><dd lang="el">{record.use}</dd>
         <dt>{t("Σχέση","Relationship")}</dt><dd lang="el">{unit.relation ?? unit.note}</dd>
-        <dt>{t("Τιμή του μοντέλου","Model value")}</dt><dd>{unit.kind === "historical" ? "≈ " : "= "}{catalogFormatter.format(unit.toBase)} {baseSymbol}</dd>
+        <dt>{t("Τιμή του μοντέλου","Model value")}</dt><dd>{unit.kind === "historical" ? "≈ " : "= "}{number.format(unit.toBase)} {baseSymbol}</dd>
         <dt>{t("Όρια τεκμηρίωσης","Evidence limitations")}</dt><dd lang="el">{record.scope}</dd>
       </dl>
       <h4>{t("Πηγές και αντικείμενο τεκμηρίωσης","Sources and scope of evidence")}</h4>
@@ -310,15 +311,23 @@ function UnitEvidence({ unit, baseSymbol }: { unit: Unit; baseSymbol: string }) 
       })}</ul> : <p>{t("Δεν έχει ακόμη καταχωριστεί ειδική επαληθευμένη πηγή.","No specific verified source has yet been recorded.")}</p>}
       <h4>{t("Εναλλακτικές δημοσιευμένες εκτιμήσεις","Alternative published estimates")}</h4>
       {record.alternatives.length ? <ul>{record.alternatives.map((item, index) => (
-        <li key={index}><strong>{item.value !== undefined ? catalogFormatter.format(item.value) : `${catalogFormatter.format(item.min!)}–${catalogFormatter.format(item.max!)}`} {baseSymbol}</strong> — <span lang="el">{item.label}</span> (<a href={evidenceSources[item.source].url} target="_blank" rel="noreferrer">{evidenceSources[item.source].label}</a>).</li>
+        <li key={index}><strong>{item.value !== undefined ? number.format(item.value) : `${number.format(item.min!)}–${number.format(item.max!)}`} {baseSymbol}</strong> — <span lang="el">{item.label}</span> (<a href={evidenceSources[item.source].url} target="_blank" rel="noreferrer">{evidenceSources[item.source].label}</a>).</li>
       ))}</ul> : <p>{t("Δεν έχουν καταχωριστεί εναλλακτικές τιμές.","No alternative values recorded.")}</p>}
       {unit.kind === "historical" && <p>{t("Τα ψηφία του συντελεστή αποτυπώνουν το μοντέλο υπολογισμού και όχι την ακρίβεια ιστορικής μέτρησης. Οι εναλλακτικές τιμές δεν αλλάζουν τη μετατροπή.","The coefficient's digits represent the computational model, not historical measurement precision. Alternatives do not affect conversion.")}</p>}
     </details>
   );
 }
 
+const comparisonLabels:Record<string,{title:string;input:string;rows:string[]}>={
+ dry:{title:"Medimnos and choinix — ratios",input:"Number of medimnoi",rows:["Arbuthnot, 1754","Encyclopédie — Poids","Xenophon, 2005 edition"]},
+ "dry-volume":{title:"Medimnos — capacity",input:"Number of medimnoi",rows:["METRON","Arbuthnot, 1754","Xenophon, 2005 edition"]},
+ foot:{title:"Short and long foot",input:"Number of feet",rows:["METRON short standard","Long architectural standard"]},
+ talent:{title:"Talent — monetary mass",input:"Number of talents",rows:["METRON","Xenophon, 2005 edition"]}
+};
+
 function HistoricalComparison() {
   const {locale,t}=useLanguage();
+  const f=(value:number)=>formatValue(value,locale);
   const [caseId, setCaseId] = useState(comparisonData.cases[0].id);
   const [raw, setRaw] = useState("1");
   const scenario = comparisonData.cases.find(item => item.id === caseId) ?? comparisonData.cases[0];
@@ -335,12 +344,12 @@ function HistoricalComparison() {
         <div><h2 id="comparison-title">{t("Πρότυπα και ανακατασκευές.","Standards and reconstructions.")}</h2><p>{t("Παράλληλη ανάγνωση των μετρολογικών πινάκων, με διακριτή προέλευση κάθε τιμής.","Compare metrological tables while retaining the provenance of each value.")}</p></div>
       </div>
       <div className="comparison-controls">
-        <label htmlFor="comparison-case">Αντικείμενο σύγκρισης
+        <label htmlFor="comparison-case">{t("Αντικείμενο σύγκρισης","Comparison topic")}
           <select id="comparison-case" value={caseId} onChange={event => {setCaseId(event.target.value); setRaw("1");}}>
-            {comparisonData.cases.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+            {comparisonData.cases.map(item => <option key={item.id} value={item.id}>{locale==="en"?comparisonLabels[item.id].title:item.title}</option>)}
           </select>
         </label>
-        <label htmlFor="comparison-quantity">{scenario.inputLabel}
+        <label htmlFor="comparison-quantity">{locale==="en"?comparisonLabels[scenario.id].input:scenario.inputLabel}
           <input id="comparison-quantity" inputMode="decimal" value={raw} onChange={event => setRaw(event.target.value)} aria-invalid={invalid} aria-describedby={invalid ? "comparison-error" : undefined} />
         </label>
         <button type="button" onClick={() => setRaw("1")}>{t("Επαναφορά ποσότητας","Reset quantity")}</button>
@@ -352,9 +361,9 @@ function HistoricalComparison() {
           const value = results[index];
           const source = row.source ? sources[row.source] : null;
           return <article className="comparison-row" key={row.label}>
-            <h3>{row.label}</h3>
+            <h3>{locale==="en"?comparisonLabels[scenario.id].rows[index]:row.label}</h3>
             <p lang="el">{row.relation}</p>
-            <p className="comparison-number"><strong>{invalid || value === null ? "—" : formatValue(value)}</strong> {scenario.symbol}</p>
+            <p className="comparison-number"><strong>{invalid || value === null ? "—" : f(value)}</strong> {scenario.symbol}</p>
             <div className="comparison-track" aria-hidden="true"><div style={{width: !invalid && max > 0 && value !== null ? `${value / max * 100}%` : "0%"}} /></div>
             <p lang="el">{row.scope}</p>
             {source && <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>}
@@ -369,6 +378,7 @@ function HistoricalComparison() {
 
 function ArchitectureLab() {
   const {locale,t}=useLanguage();
+  const f=(value:number)=>formatValue(value,locale);
   const [dimensions, setDimensions] = useState("29,6\n14,8\n2,96");
   const [labels, setLabels] = useState("Ενδεικτικό μήκος\nΕνδεικτικό πλάτος\nΕνδεικτικό μέλος");
   const [inputUnit, setInputUnit] = useState("m");
@@ -402,44 +412,44 @@ function ArchitectureLab() {
       </div>
       <p className="comparison-note">{t("Οι αρχικές διαστάσεις είναι συνθετικά παραδείγματα, όχι μετρήσεις υπαρκτού μνημείου. Η ανάλυση χρησιμοποιεί θετικά πολλαπλάσια του επιλεγμένου βήματος και δεν αποδίδει ιστορική ταυτότητα σε ένα πρότυπο.","Initial dimensions are synthetic examples, not measurements of a monument. The analysis uses positive multiples of the selected step and does not establish historical attribution.")}</p>
       <div className="architecture-inputs">
-        <label htmlFor="architecture-dimensions">Διαστάσεις (μία ανά γραμμή, έως 100)
+        <label htmlFor="architecture-dimensions">{t("Διαστάσεις (μία ανά γραμμή, έως 100)","Dimensions (one per line, up to 100)")}
           <textarea id="architecture-dimensions" rows={5} value={dimensions} onChange={event=>setDimensions(event.target.value)} />
         </label>
-        <label htmlFor="architecture-labels">Ονομασίες μετρήσεων (προαιρετικές, αντίστοιχες γραμμές)
+        <label htmlFor="architecture-labels">{t("Ονομασίες μετρήσεων (προαιρετικές, αντίστοιχες γραμμές)","Measurement labels (optional, corresponding lines)")}
           <textarea id="architecture-labels" rows={5} value={labels} onChange={event=>setLabels(event.target.value)} />
         </label>
       </div>
       <div className="comparison-controls">
-        <label htmlFor="architecture-unit">Μονάδα εισόδου
+        <label htmlFor="architecture-unit">{t("Μονάδα εισόδου","Input unit")}
           <select id="architecture-unit" value={inputUnit} onChange={event=>setInputUnit(event.target.value)}><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option></select>
         </label>
-        <label htmlFor="architecture-step">Βήμα ανασύνθεσης
+        <label htmlFor="architecture-step">{t("Βήμα ανασύνθεσης","Reconstruction step")}
           <select id="architecture-step" value={subdivisions} onChange={event=>setSubdivisions(Number(event.target.value))}><option value={1}>{t("Ακέραιοι πόδες","Whole feet")}</option><option value={2}>{t("1/2 ποδός","1/2 foot")}</option><option value={4}>{t("1/4 ποδός","1/4 foot")}</option><option value={8}>{t("1/8 ποδός","1/8 foot")}</option><option value={16}>{t("1/16 ποδός","1/16 foot")}</option></select>
         </label>
-        <label htmlFor="architecture-tolerance">Ανοχή (cm)
+        <label htmlFor="architecture-tolerance">{t("Ανοχή (cm)","Tolerance (cm)")}
           <input id="architecture-tolerance" inputMode="decimal" value={tolerance} onChange={event=>setTolerance(event.target.value)} />
         </label>
       </div>
       <div className="comparison-controls">
-        <label className="architecture-check"><span><input type="checkbox" checked={customEnabled} onChange={event=>setCustomEnabled(event.target.checked)} /> Προσθήκη υποθετικού προτύπου</span></label>
+        <label className="architecture-check"><span><input type="checkbox" checked={customEnabled} onChange={event=>setCustomEnabled(event.target.checked)} /> {t("Προσθήκη υποθετικού προτύπου","Add a hypothetical standard")}</span></label>
         {customEnabled && <label htmlFor="architecture-custom">{t("Μήκος υποθετικού ποδός (m)","Hypothetical foot length (m)")}<input id="architecture-custom" inputMode="decimal" value={custom} onChange={event=>setCustom(event.target.value)} /></label>}
         <button type="button" onClick={()=>{setDimensions("29,6\n14,8\n2,96");setLabels("Ενδεικτικό μήκος\nΕνδεικτικό πλάτος\nΕνδεικτικό μέλος");setInputUnit("m");setSubdivisions(1);setTolerance("1");setCustom("");setCustomEnabled(false);}}>{t("Επαναφορά παραδείγματος","Reset example")}</button>
       </div>
       {invalid ? <p id="architecture-error" role="status">{t("Ελέγξτε τις θετικές διαστάσεις, την ανοχή και το προσαρμοσμένο πρότυπο. Επιτρέπονται έως 100 έγκυρες μετρήσεις εντός των αριθμητικών ορίων.","Check positive dimensions, tolerance and the custom standard. Up to 100 valid measurements are supported.")}</p> :
         <div className="architecture-results">
           {analyses.map(({id,label,foot,analysis})=>analysis && <article key={id} className="architecture-standard" data-standard={id}>
-            <h3>{label} · {formatValue(foot)} m</h3>
-            <p className="architecture-summary"><strong>{analysis.compatibleCount}/{values.length}</strong> {t("εντός ανοχής · RMS απόκλιση","within tolerance · RMS deviation")} {formatValue(analysis.rmsM*100)} cm · {t("μέγιστη","maximum")} {formatValue(analysis.maxAbsoluteM*100)} cm</p>
-            <div className="architecture-table-wrap" tabIndex={0} role="region" aria-label={`Αποτελέσματα: ${label}`}>
+            <h3>{label} · {f(foot)} m</h3>
+            <p className="architecture-summary"><strong>{analysis.compatibleCount}/{values.length}</strong> {t("εντός ανοχής · RMS απόκλιση","within tolerance · RMS deviation")} {f(analysis.rmsM*100)} cm · {t("μέγιστη","maximum")} {f(analysis.maxAbsoluteM*100)} cm</p>
+            <div className="architecture-table-wrap" tabIndex={0} role="region" aria-label={`${t("Αποτελέσματα","Results")}: ${label}`}>
               <table className="architecture-table"><thead><tr><th>{t("Μέτρηση","Measurement")}</th><th>m</th><th>{t("Πόδες","Feet")}</th><th>{t("Πλησιέστερο πολλαπλάσιο","Nearest multiple")}</th><th>{t("Ανασύνθεση (m)","Reconstruction (m)")}</th><th>{t("Διαφορά (cm)","Residual (cm)")}</th><th>{t("Απόκλιση (%)","Deviation (%)")}</th><th>{t("Εντός ανοχής","Within tolerance")}</th></tr></thead>
-              <tbody>{analysis.dimensions.map((row,index)=><tr key={index}><th scope="row">{names[index]?.trim() || `Μέτρηση ${index+1}`}</th><td>{formatValue(values[index])}</td><td>{formatValue(row.units)}</td><td>{formatValue(row.nearest)}</td><td>{formatValue(row.reconstructedM)}</td><td>{formatValue(row.signedM*100)}</td><td>{formatValue(row.relativePercent)}</td><td>{row.compatible?t("Ναι","Yes"):t("Όχι","No")}</td></tr>)}</tbody></table>
+              <tbody>{analysis.dimensions.map((row,index)=><tr key={index}><th scope="row">{names[index]?.trim() || `${t("Μέτρηση","Measurement")} ${index+1}`}</th><td>{f(values[index])}</td><td>{f(row.units)}</td><td>{f(row.nearest)}</td><td>{f(row.reconstructedM)}</td><td>{f(row.signedM*100)}</td><td>{f(row.relativePercent)}</td><td>{row.compatible?t("Ναι","Yes"):t("Όχι","No")}</td></tr>)}</tbody></table>
             </div>
           </article>)}
         </div>}
       <ExportButtons kind="architecture" columns={["standard_id","standard","foot_m","measurement_index","measurement","measured_m","subdivisions","tolerance_cm","units","nearest","reconstructed_m","signed_m","absolute_m","relative_percent","compatible","rms_m","max_absolute_m","compatible_count","reference"]} rows={exportRows} payload={{input_unit:inputUnit,subdivisions,tolerance_cm:toleranceCm,rows:exportRows,method:"Nearest positive multiple; equally weighted RMS; numerical compatibility is not historical attribution."}} disabled={invalid}/>
       <details className="unit-evidence"><summary>{t("Μεθοδολογία και περιορισμοί","Methodology and limitations")}</summary>
         <p>{t("Διαφορά = μετρημένη − ανασυντεθειμένη διάσταση. Η σχετική απόκλιση διαιρεί την απόλυτη διαφορά με τη μετρημένη διάσταση. Η RMS είναι η τετραγωνική μέση ρίζα των διαφορών και χρησιμοποιεί ίσο βάρος για όλες τις μετρήσεις.","Residual = measured minus reconstructed dimension. Relative deviation divides the absolute residual by the measured dimension. RMS is the root mean square of equally weighted residuals.")}</p>
-        <p>Η ανοχή είναι επιλογή του ερευνητή, όχι στατιστικό διάστημα εμπιστοσύνης. Μικρότερο κλασματικό βήμα αυξάνει τις διαθέσιμες λύσεις. Ίσοι συντελεστές παράγουν ίσα αποτελέσματα και δεν διακρίνουν ιστορικά συστήματα. Δεν πραγματοποιείται αυτόματη αναγνώριση προτύπου.</p>
+        <p>{t("Η ανοχή είναι επιλογή του ερευνητή, όχι στατιστικό διάστημα εμπιστοσύνης. Μικρότερο κλασματικό βήμα αυξάνει τις διαθέσιμες λύσεις. Ίσοι συντελεστές παράγουν ίσα αποτελέσματα και δεν διακρίνουν ιστορικά συστήματα. Δεν πραγματοποιείται αυτόματη αναγνώριση προτύπου.","Tolerance is a researcher-selected threshold, not a confidence interval. Finer subdivisions increase the number of possible fits. Equal coefficients give equal results and cannot distinguish historical systems. No automatic attribution is performed.")}</p>
         <p>Για το μακρό πρότυπο, βλ. <a href={SOURCES.wilsonJones} target="_blank" rel="noreferrer">Wilson Jones (2000), σ. 73–93</a>. Οι τιμές των υπόλοιπων προτύπων προέρχονται από τον υπάρχοντα κατάλογο του ΜΕΤΡΟΝ.</p>
       </details>
     </section>
@@ -501,6 +511,7 @@ export default function Home() {
 }
 function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
   const {locale,t}=useLanguage();
+  const f=(value:number)=>formatValue(value,locale);
   const [categoryId, setCategoryId] = useState(categories[0].id);
   const [rawValue, setRawValue] = useState("1");
   const [fromId, setFromId] = useState(categories[0].defaults[0]);
@@ -518,8 +529,8 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
   const isApproximate =
     fromId !== toId && (fromUnit.kind === "historical" || toUnit.kind === "historical");
 
-  const conversionRows=[{category:category.id,input:inputValue,output:convertedValue,approximate:isApproximate,from:unitExport(fromUnit,category),to:unitExport(toUnit,category)}];
-  const catalogRows=categories.flatMap(cat=>cat.units.map(unit=>unitExport(unit,cat)));
+  const conversionRows=[{category:category.id,input:inputValue,output:convertedValue,approximate:isApproximate,from_id:fromUnit.id,to_id:toUnit.id,from_factor:fromUnit.toBase,to_factor:toUnit.toBase,from:unitExport(fromUnit,category),to:unitExport(toUnit,category)}];
+  const catalogRows=useMemo(()=>categories.flatMap(cat=>cat.units.map(unit=>unitExport(unit,cat))),[]);
   const filteredUnits = useMemo(() => {
     const query = normalizeSearch(catalogQuery.trim());
     return category.units.filter((unit) =>
@@ -560,7 +571,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
 
   async function copyResult() {
     if (convertedValue === null || inputValue === null) return;
-    const result = `${formatValue(inputValue)} ${fromUnit.symbol} ${isApproximate ? "≈" : "="} ${formatValue(convertedValue)} ${toUnit.symbol}`;
+    const result = `${f(inputValue)} ${fromUnit.symbol} ${isApproximate ? "≈" : "="} ${f(convertedValue)} ${toUnit.symbol}`;
     try {
       await navigator.clipboard.writeText(result);
       setCopyStatus(t("Αντιγράφηκε.","Copied."));
@@ -703,17 +714,17 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
             </div>
             <div className="result-value" aria-live="polite" aria-atomic="true">
               <span>{isApproximate ? "≈" : "="}</span>
-              <strong>{convertedValue === null ? "—" : formatValue(convertedValue)}</strong>
+              <strong>{convertedValue === null ? "—" : f(convertedValue)}</strong>
               <em>{toUnit.symbol}</em>
             </div>
             <p className="conversion-line">
-              1 {fromUnit.symbol} {isApproximate ? "≈" : "="} {formatValue(fromUnit.toBase / toUnit.toBase)} {toUnit.symbol}
+              1 {fromUnit.symbol} {isApproximate ? "≈" : "="} {f(fromUnit.toBase / toUnit.toBase)} {toUnit.symbol}
             </p>
             <div className="result-actions">
               <button type="button" disabled={convertedValue === null} onClick={copyResult}>{t("Αντιγραφή αποτελέσματος","Copy result")}</button>
               <span role="status">{copyStatus}</span>
             </div>
-            <ExportButtons kind="conversion" columns={["category","input","output","approximate","from","to"]} rows={conversionRows} payload={conversionRows[0]} disabled={convertedValue===null}/>
+            <ExportButtons kind="conversion" columns={["category","input","output","approximate","from_id","to_id","from_factor","to_factor","from","to"]} rows={conversionRows} payload={conversionRows[0]} disabled={convertedValue===null}/>
             <div className="selected-unit-note">
               <span>{displaySystem(fromUnit.system,locale)}</span>
               <h3>{displayUnit(fromUnit,locale)}</h3>
@@ -761,6 +772,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
           <button type="button" onClick={() => { setCatalogQuery(""); setCatalogKind("all"); }}>{t("Καθαρισμός φίλτρων","Clear filters")}</button>
           <p role="status">{filteredUnits.length} {t("από","of")} {category.units.length} {t("μονάδες","units")}</p>
         </div>
+        <p className="export-description">{t("Εξαγωγή πλήρους καταλόγου (95 μονάδες, ανεξάρτητα από τα φίλτρα).","Export the complete catalogue (95 units, irrespective of filters).")}</p>
         <ExportButtons kind="catalog" columns={unitColumns} rows={catalogRows} payload={{scope:"all catalog units",units:catalogRows}}/>
         <div className="unit-catalog">
           {filteredUnits.map((unit, index) => (
@@ -777,7 +789,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
                 <p lang="el">{unit.note}</p>
                 <div className="unit-equivalent">
                   <span>{unit.kind === "historical" ? "≈" : "="}</span>
-                  <strong>{(unit.kind === "historical" ? historicalFormatter : catalogFormatter).format(unit.toBase)}</strong>
+                  <strong>{(locale==="en"?new Intl.NumberFormat("en-GB",{maximumSignificantDigits:unit.kind==="historical"?4:15}):unit.kind === "historical" ? historicalFormatter : catalogFormatter).format(unit.toBase)}</strong>
                   <em>{category.baseSymbol}</em>
                 </div>
                 <UnitEvidence unit={unit} baseSymbol={category.baseSymbol} />
@@ -810,17 +822,17 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
           <article>
             <span className="method-number">I</span>
             <h3>{t("Αναλογία","Ratio")}</h3>
-            <p>Κρατάμε πρώτα την εσωτερική αλυσίδα: 1 τάλαντον = 60 μναῖ = 6.000 δραχμές.</p>
+            <p>{t("Κρατάμε πρώτα την εσωτερική αλυσίδα: 1 τάλαντον = 60 μναῖ = 6.000 δραχμές.","Start with internal ratios: 1 talent = 60 minae = 6,000 drachmas.")}</p>
           </article>
           <article>
             <span className="method-number">II</span>
             <h3>{t("Αγκύρωση","Reference value")}</h3>
-            <p>Εφαρμόζουμε μία δηλωμένη συμβατική τιμή, όπως δραχμή ≈ 4,36 g ή κοτύλη ≈ 0,273 L.</p>
+            <p>{t("Εφαρμόζουμε μία δηλωμένη συμβατική τιμή, όπως δραχμή ≈ 4,36 g ή κοτύλη ≈ 0,273 L.","Apply a stated conventional reference value, e.g. drachma ≈ 4.36 g or kotyle ≈ 0.273 L.")}</p>
           </article>
           <article>
             <span className="method-number">III</span>
             <h3>{t("Επισήμανση","Qualification")}</h3>
-            <p>Κάθε ιστορική αναγωγή παίρνει «≈». Διαφορετικά πρότυπα παραμένουν ξεχωριστές μονάδες.</p>
+            <p>{t("Κάθε ιστορική αναγωγή παίρνει «≈». Διαφορετικά πρότυπα παραμένουν ξεχωριστές μονάδες.","Historical estimates are marked ≈. Distinct standards remain separate units.")}</p>
           </article>
         </div>
         <div className="source-panel">
