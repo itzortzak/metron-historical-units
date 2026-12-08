@@ -54,6 +54,11 @@ test("static converter interaction on desktop and small mobile screens", { timeo
         await page.getByRole("button", { name: "Αντιμετάθεση μονάδων" }).click();
         assert.equal(await from.inputValue(), "m");
         assert.equal(await to.inputValue(), "stadion-attic");
+        const dossier = page.locator(".unit-card").filter({ has: page.getByRole("heading", { name: "Πούς αρχιτεκτονικός", exact: true }) }).locator(".unit-evidence");
+        await dossier.locator("summary").click();
+        assert.equal(await dossier.getAttribute("open"), "");
+        await dossier.getByRole("link", { name: /Wilson Jones/ }).waitFor({ state: "visible" });
+        await dossier.locator("summary").click();
         await page.locator("#catalog-kind").selectOption("historical");
         await page.locator("#catalog-query").fill("ΠΗΧΥΣ");
         await page.getByRole("button", { name: "Χρήση Πῆχυς ως μονάδας προέλευσης", exact: true }).click();
