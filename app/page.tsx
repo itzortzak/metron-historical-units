@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import evidenceData from "./unit-evidence.json";
 import comparisonData from "./comparison-cases.json";
+import { analyseSeries } from "./architecture-metrology.mjs";
 import { parseLocalizedNumber, convertQuantity, normalizeSearch } from "./parse-number.mjs";
 
 type UnitKind = "modern" | "historical";
@@ -301,6 +302,82 @@ function HistoricalComparison() {
   );
 }
 
+function ArchitectureLab() {
+  const [dimensions, setDimensions] = useState("29,6\n14,8\n2,96");
+  const [labels, setLabels] = useState("Ενδεικτικό μήκος\nΕνδεικτικό πλάτος\nΕνδεικτικό μέλος");
+  const [inputUnit, setInputUnit] = useState("m");
+  const [subdivisions, setSubdivisions] = useState(1);
+  const [tolerance, setTolerance] = useState("1");
+  const [custom, setCustom] = useState("");
+  const [customEnabled, setCustomEnabled] = useState(false);
+  const lines = dimensions.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const names = labels.split(/\r?\n/);
+  const scale = inputUnit === "cm" ? 0.01 : inputUnit === "mm" ? 0.001 : 1;
+  const parsed = lines.map(line => parseLocalizedNumber(line));
+  const toleranceCm = parseLocalizedNumber(tolerance);
+  const customM = parseLocalizedNumber(custom);
+  const feet = [
+    {id:"short", label:"Βραχύ πρότυπο", foot:0.296},
+    {id:"long", label:"Μακρό αρχιτεκτονικό πρότυπο", foot:0.327},
+    {id:"roman", label:"Ρωμαϊκός pes (ίδιος συντελεστής με το βραχύ πρότυπο)", foot:0.296},
+    {id:"modern", label:"Διεθνές πόδι (σύγχρονο σημείο αναφοράς)", foot:0.3048},
+  ];
+  if (customEnabled && customM !== null && customM > 0) feet.push({id:"custom", label:"Προσαρμοσμένο υποθετικό πρότυπο", foot:customM});
+  const valid = lines.length > 0 && lines.length <= 100 && parsed.every(n=>n!==null && n>0) && toleranceCm!==null && toleranceCm>=0 && (!customEnabled || (customM!==null && customM>0));
+  const values = parsed.map(n=>(n ?? 0)*scale);
+  const analyses = valid ? feet.map(standard=>({...standard, analysis:analyseSeries(values,standard.foot,subdivisions,(toleranceCm ?? 0)/100)})) : [];
+  const invalid = !valid || analyses.some(row=>row.analysis===null);
+  return (
+    <section className="architecture-section" id="architecture" aria-labelledby="architecture-title">
+      <div className="section-heading compact">
+        <p className="eyebrow"><span>05</span> Αρχιτεκτονική μετρολογία</p>
+        <div><h2 id="architecture-title">Διαστάσεις και μετρολογικά πρότυπα.</h2><p>Διερεύνηση της αριθμητικής συμβατότητας με επιλεγμένες μονάδες μήκους.</p></div>
+      </div>
+      <p className="comparison-note">Οι αρχικές διαστάσεις είναι συνθετικά παραδείγματα, όχι μετρήσεις υπαρκτού μνημείου. Η ανάλυση χρησιμοποιεί θετικά πολλαπλάσια του επιλεγμένου βήματος και δεν αποδίδει ιστορική ταυτότητα σε ένα πρότυπο.</p>
+      <div className="architecture-inputs">
+        <label htmlFor="architecture-dimensions">Διαστάσεις (μία ανά γραμμή, έως 100)
+          <textarea id="architecture-dimensions" rows={5} value={dimensions} onChange={event=>setDimensions(event.target.value)} />
+        </label>
+        <label htmlFor="architecture-labels">Ονομασίες μετρήσεων (προαιρετικές, αντίστοιχες γραμμές)
+          <textarea id="architecture-labels" rows={5} value={labels} onChange={event=>setLabels(event.target.value)} />
+        </label>
+      </div>
+      <div className="comparison-controls">
+        <label htmlFor="architecture-unit">Μονάδα εισόδου
+          <select id="architecture-unit" value={inputUnit} onChange={event=>setInputUnit(event.target.value)}><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option></select>
+        </label>
+        <label htmlFor="architecture-step">Βήμα ανασύνθεσης
+          <select id="architecture-step" value={subdivisions} onChange={event=>setSubdivisions(Number(event.target.value))}><option value={1}>Ακέραιοι πόδες</option><option value={2}>1/2 ποδός</option><option value={4}>1/4 ποδός</option><option value={8}>1/8 ποδός</option><option value={16}>1/16 ποδός</option></select>
+        </label>
+        <label htmlFor="architecture-tolerance">Ανοχή (cm)
+          <input id="architecture-tolerance" inputMode="decimal" value={tolerance} onChange={event=>setTolerance(event.target.value)} />
+        </label>
+      </div>
+      <div className="comparison-controls">
+        <label className="architecture-check"><span><input type="checkbox" checked={customEnabled} onChange={event=>setCustomEnabled(event.target.checked)} /> Προσθήκη υποθετικού προτύπου</span></label>
+        {customEnabled && <label htmlFor="architecture-custom">Μήκος υποθετικού ποδός (m)<input id="architecture-custom" inputMode="decimal" value={custom} onChange={event=>setCustom(event.target.value)} /></label>}
+        <button type="button" onClick={()=>{setDimensions("29,6\n14,8\n2,96");setLabels("Ενδεικτικό μήκος\nΕνδεικτικό πλάτος\nΕνδεικτικό μέλος");setInputUnit("m");setSubdivisions(1);setTolerance("1");setCustom("");setCustomEnabled(false);}}>Επαναφορά παραδείγματος</button>
+      </div>
+      {invalid ? <p id="architecture-error" role="status">Ελέγξτε τις θετικές διαστάσεις, την ανοχή και το προσαρμοσμένο πρότυπο. Επιτρέπονται έως 100 έγκυρες μετρήσεις εντός των αριθμητικών ορίων.</p> :
+        <div className="architecture-results">
+          {analyses.map(({id,label,foot,analysis})=>analysis && <article key={id} className="architecture-standard" data-standard={id}>
+            <h3>{label} · {formatValue(foot)} m</h3>
+            <p className="architecture-summary"><strong>{analysis.compatibleCount}/{values.length}</strong> εντός ανοχής · RMS απόκλιση {formatValue(analysis.rmsM*100)} cm · μέγιστη {formatValue(analysis.maxAbsoluteM*100)} cm</p>
+            <div className="architecture-table-wrap" tabIndex={0} role="region" aria-label={`Αποτελέσματα: ${label}`}>
+              <table className="architecture-table"><thead><tr><th>Μέτρηση</th><th>m</th><th>Πόδες</th><th>Πλησιέστερο πολλαπλάσιο</th><th>Ανασύνθεση (m)</th><th>Διαφορά (cm)</th><th>Απόκλιση (%)</th><th>Εντός ανοχής</th></tr></thead>
+              <tbody>{analysis.dimensions.map((row,index)=><tr key={index}><th scope="row">{names[index]?.trim() || `Μέτρηση ${index+1}`}</th><td>{formatValue(values[index])}</td><td>{formatValue(row.units)}</td><td>{formatValue(row.nearest)}</td><td>{formatValue(row.reconstructedM)}</td><td>{formatValue(row.signedM*100)}</td><td>{formatValue(row.relativePercent)}</td><td>{row.compatible?"Ναι":"Όχι"}</td></tr>)}</tbody></table>
+            </div>
+          </article>)}
+        </div>}
+      <details className="unit-evidence"><summary>Μεθοδολογία και περιορισμοί</summary>
+        <p>Διαφορά = μετρημένη − ανασυντεθειμένη διάσταση. Η σχετική απόκλιση διαιρεί την απόλυτη διαφορά με τη μετρημένη διάσταση. Η RMS είναι η τετραγωνική μέση ρίζα των διαφορών και χρησιμοποιεί ίσο βάρος για όλες τις μετρήσεις.</p>
+        <p>Η ανοχή είναι επιλογή του ερευνητή, όχι στατιστικό διάστημα εμπιστοσύνης. Μικρότερο κλασματικό βήμα αυξάνει τις διαθέσιμες λύσεις. Ίσοι συντελεστές παράγουν ίσα αποτελέσματα και δεν διακρίνουν ιστορικά συστήματα. Δεν πραγματοποιείται αυτόματη αναγνώριση προτύπου.</p>
+        <p>Για το μακρό πρότυπο, βλ. <a href={SOURCES.wilsonJones} target="_blank" rel="noreferrer">Wilson Jones (2000), σ. 73–93</a>. Οι τιμές των υπόλοιπων προτύπων προέρχονται από τον υπάρχοντα κατάλογο του ΜΕΤΡΟΝ.</p>
+      </details>
+    </section>
+  );
+}
+
 function groupedOptions(units: Unit[]) {
   return {
     modern: units.filter((unit) => unit.kind === "modern"),
@@ -439,6 +516,7 @@ export default function Home() {
           <a href="#converter">Μετατροπέας</a>
           <a href="#catalog">Κατάλογος</a>
           <a href="#comparison">Συγκρίσεις</a>
+          <a href="#architecture">Αρχιτεκτονική</a>
           <a href="#method">Μεθοδολογία</a>
         </nav>
       </header>
@@ -634,10 +712,11 @@ export default function Home() {
       </section>
 
       <HistoricalComparison />
+      <ArchitectureLab />
 
       <section className="method-section" id="method" aria-labelledby="method-title">
         <div className="method-intro">
-          <p className="eyebrow"><span>05</span> Μεθοδολογία</p>
+          <p className="eyebrow"><span>06</span> Μεθοδολογία</p>
           <h2 id="method-title">Η ακρίβεια αρχίζει από την αμφιβολία.</h2>
           <p>
             Το αρχείο του project διατηρεί πολύτιμες αναλογίες ελληνικών και
