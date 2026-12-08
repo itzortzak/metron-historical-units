@@ -1297,3 +1297,17 @@ footer > a:last-child {
   .unit-row { gap: 10px; }
   .unit-card { grid-template-columns: 28px minmax(0,1fr); }
 }
+
+/* Scientific evidence dossier: native disclosure, keyboard accessible. */
+.unit-evidence { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 8px; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.unit-evidence summary { cursor: pointer; min-height: 44px; padding: 11px 0; color: var(--cinnabar-dark); font-weight: 700; }
+.unit-evidence dl { margin: 12px 0; }
+.unit-evidence dt { font-weight: 700; margin-top: 12px; }
+.unit-evidence dd { margin: 3px 0 0; color: var(--ink-soft); }
+.unit-evidence h4 { font-size: 14px; margin: 16px 0 6px; font-weight: 700; }
+.unit-evidence ul { list-style: disc; padding-left: 18px; }
+.unit-evidence li { margin-bottom: 10px; }
+.unit-evidence a { color: var(--cinnabar-dark); text-decoration: underline; }
+.unit-evidence p { margin: 6px 0; }
+.evidence-status { font-weight: 700; color: var(--ink); }
+.unit-card { align-self: start; }
