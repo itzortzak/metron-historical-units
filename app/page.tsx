@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect, createContext, useContext } from "react";
+import { toCsv, toJson } from "./research-export.mjs";
 import evidenceData from "./unit-evidence.json";
 import comparisonData from "./comparison-cases.json";
 import { analyseSeries } from "./architecture-metrology.mjs";
@@ -246,6 +247,35 @@ type Evidence = {
 const evidenceRecords: Record<string, Evidence> = evidenceData.records;
 const evidenceSources: Record<string, { label: string; url: string }> = evidenceData.sources;
 
+type Locale = "el" | "en";
+const LocaleContext = createContext<Locale>("el");
+function useLanguage() { const locale = useContext(LocaleContext); return {locale, t:(el:string,en:string)=>locale==="en"?en:el}; }
+
+function ExportButtons({kind, columns, rows, payload, disabled=false}: {kind:string; columns:string[]; rows:Record<string,unknown>[]; payload:unknown; disabled?:boolean}) {
+  const {t}=useLanguage();
+  function save(extension:string, content:string, mime:string) {
+    const url=URL.createObjectURL(new Blob([content],{type:mime}));
+    const link=document.createElement("a");
+    link.href=url; link.download="metron-"+kind+"."+extension;
+    document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  return <div className="export-actions" role="group" aria-label={t("Εξαγωγή δεδομένων","Export data")}>
+    <button type="button" disabled={disabled} onClick={()=>save("csv",toCsv(columns,rows),"text/csv;charset=utf-8")}>{t("Εξαγωγή CSV","Export CSV")}</button>
+    <button type="button" disabled={disabled} onClick={()=>save("json",toJson(kind,payload),"application/json;charset=utf-8")}>{t("Εξαγωγή JSON","Export JSON")}</button>
+  </div>;
+}
+
+function unitExport(unit:Unit, category:Category) {
+  const evidence=evidenceRecords[unit.id];
+  return {id:unit.id, name:unit.name, symbol:unit.symbol, category:category.id, system:unit.system, kind:unit.kind,
+    base_symbol:category.baseSymbol, factor:unit.toBase, relation:unit.relation??null, note:unit.note,
+    evidence_status:evidence?.status??null, region:evidence?.region??null, period:evidence?.period??null, use:evidence?.use??null,
+    evidence_scope:evidence?.scope??null, references:evidence?.refs.map(ref=>({...ref,...evidenceSources[ref.source]}))??[],
+    alternatives:evidence?.alternatives.map(alt=>({...alt,...evidenceSources[alt.source]}))??[]};
+}
+const unitColumns=["id","name","symbol","category","system","kind","base_symbol","factor","relation","note","evidence_status","region","period","use","evidence_scope","references","alternatives"];
+
 function UnitEvidence({ unit, baseSymbol }: { unit: Unit; baseSymbol: string }) {
   const record = evidenceRecords[unit.id];
   if (!record) return null;
@@ -286,6 +316,7 @@ function HistoricalComparison() {
   const invalid = parsed === null || parsed < 0 || results.some(value => value === null);
   const sources: Record<string, {label: string; url: string}> = comparisonData.sources;
   const max = invalid ? 0 : Math.max(...results.map(value => value ?? 0));
+  const exportRows = scenario.rows.map((row,index)=>({case_id:scenario.id, quantity:parsed, symbol:scenario.symbol, label:row.label, factor:row.factor, result:results[index], relation:row.relation, scope:row.scope, reference:row.source?sources[row.source]:null, note:scenario.note}));
   return (
     <section className="comparison-section" id="comparison" aria-labelledby="comparison-title">
       <div className="section-heading compact">
@@ -319,6 +350,7 @@ function HistoricalComparison() {
           </article>;
         })}
       </div>
+      <ExportButtons kind="comparison" columns={["case_id","quantity","symbol","label","factor","result","relation","scope","reference","note"]} rows={exportRows} payload={{scenario,quantity:parsed,rows:exportRows}} disabled={invalid}/>
       <p className="comparison-disclaimer">Η ενότητα είναι ανεξάρτητη από τον βασικό μετατροπέα. Οι συγκρίσεις δεν τροποποιούν τις τιμές του καταλόγου και δεν συνιστούν πιστοποίηση ιστορικών μετρήσεων.</p>
     </section>
   );
@@ -349,6 +381,7 @@ function ArchitectureLab() {
   const values = parsed.map(n=>(n ?? 0)*scale);
   const analyses = valid ? feet.map(standard=>({...standard, analysis:analyseSeries(values,standard.foot,subdivisions,(toleranceCm ?? 0)/100)})) : [];
   const invalid = !valid || analyses.some(row=>row.analysis===null);
+  const exportRows=analyses.flatMap(({id,label,foot,analysis})=>analysis?analysis.dimensions.map((row,index)=>({standard_id:id,standard:label,foot_m:foot,measurement_index:index+1,measurement:names[index]?.trim()||null,measured_m:values[index],subdivisions,tolerance_cm:toleranceCm,units:row.units,nearest:row.nearest,reconstructed_m:row.reconstructedM,signed_m:row.signedM,absolute_m:row.absoluteM,relative_percent:row.relativePercent,compatible:row.compatible,rms_m:analysis.rmsM,max_absolute_m:analysis.maxAbsoluteM,compatible_count:analysis.compatibleCount,reference:id==="long"?SOURCES.wilsonJones:null})):[]);
   return (
     <section className="architecture-section" id="architecture" aria-labelledby="architecture-title">
       <div className="section-heading compact">
@@ -391,6 +424,7 @@ function ArchitectureLab() {
             </div>
           </article>)}
         </div>}
+      <ExportButtons kind="architecture" columns={["standard_id","standard","foot_m","measurement_index","measurement","measured_m","subdivisions","tolerance_cm","units","nearest","reconstructed_m","signed_m","absolute_m","relative_percent","compatible","rms_m","max_absolute_m","compatible_count","reference"]} rows={exportRows} payload={{input_unit:inputUnit,subdivisions,tolerance_cm:toleranceCm,rows:exportRows,method:"Nearest positive multiple; equally weighted RMS; numerical compatibility is not historical attribution."}} disabled={invalid}/>
       <details className="unit-evidence"><summary>Μεθοδολογία και περιορισμοί</summary>
         <p>Διαφορά = μετρημένη − ανασυντεθειμένη διάσταση. Η σχετική απόκλιση διαιρεί την απόλυτη διαφορά με τη μετρημένη διάσταση. Η RMS είναι η τετραγωνική μέση ρίζα των διαφορών και χρησιμοποιεί ίσο βάρος για όλες τις μετρήσεις.</p>
         <p>Η ανοχή είναι επιλογή του ερευνητή, όχι στατιστικό διάστημα εμπιστοσύνης. Μικρότερο κλασματικό βήμα αυξάνει τις διαθέσιμες λύσεις. Ίσοι συντελεστές παράγουν ίσα αποτελέσματα και δεν διακρίνουν ιστορικά συστήματα. Δεν πραγματοποιείται αυτόματη αναγνώριση προτύπου.</p>
@@ -463,6 +497,8 @@ export default function Home() {
   const isApproximate =
     fromId !== toId && (fromUnit.kind === "historical" || toUnit.kind === "historical");
 
+  const conversionRows=[{category:category.id,input:inputValue,output:convertedValue,approximate:isApproximate,from:unitExport(fromUnit,category),to:unitExport(toUnit,category)}];
+  const catalogRows=categories.flatMap(cat=>cat.units.map(unit=>unitExport(unit,cat)));
   const filteredUnits = useMemo(() => {
     const query = normalizeSearch(catalogQuery.trim());
     return category.units.filter((unit) =>
@@ -655,6 +691,7 @@ export default function Home() {
               <button type="button" disabled={convertedValue === null} onClick={copyResult}>Αντιγραφή αποτελέσματος</button>
               <span role="status">{copyStatus}</span>
             </div>
+            <ExportButtons kind="conversion" columns={["category","input","output","approximate","from","to"]} rows={conversionRows} payload={conversionRows[0]} disabled={convertedValue===null}/>
             <div className="selected-unit-note">
               <span>{fromUnit.system}</span>
               <h3>{fromUnit.name}</h3>
@@ -703,6 +740,7 @@ export default function Home() {
           <button type="button" onClick={() => { setCatalogQuery(""); setCatalogKind("all"); }}>Καθαρισμός φίλτρων</button>
           <p role="status">{filteredUnits.length} από {category.units.length} μονάδες</p>
         </div>
+        <ExportButtons kind="catalog" columns={unitColumns} rows={catalogRows} payload={{scope:"all catalog units",units:catalogRows}}/>
         <div className="unit-catalog">
           {filteredUnits.map((unit, index) => (
             <article className="unit-card" key={unit.id}>
