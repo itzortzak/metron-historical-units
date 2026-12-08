@@ -80,14 +80,36 @@ const historical = {
   "sextarius-roman": 0.546,
   "congius-roman": 3.2760000000000002,
   "amphora-roman": 26.208000000000002,
-  "modius-roman": 8.736
+  "modius-roman": 8.736,
+  "ligne-fr": 1/443.296,
+  "pouce-fr": 12/443.296,
+  "pied-fr": 144/443.296,
+  "toise-fr": 864/443.296,
+  "piede-veneto": 1738.674/5000,
+  "passo-veneto": 1738.674/1000,
+  "cavezzo-veneto": 1738.674*6/5000,
+  "miglio-veneto": 1738.674,
+  "mimar-arsini": .758,
+  "kadem-ottoman": .379,
+  "parmak-ottoman": .03159,
+  "cuhaci-arsini": .68,
+  "rub-ottoman": .085,
+  "pous-byzantine": .3123,
+  "pous-gortyn-mavropapa": .294,
+  "pous-gortyn-baptistery": .315,
+  "actus-roman": 120*.296,
+  "actus-quadratus": 14400*.296**2,
+  "iugerum-roman": 28800*.296**2,
+  "okka-sphakia": 1280,
+  "mouzouri-sphakia": 18.44,
+  "mistaton-oil-sphakia": 12
 };
 const page = await readFile(new URL("../app/page.tsx", import.meta.url), "utf8");
 const literal = page.match(/const categories: Category\[\] = (\[[\s\S]*?\n\]);\s*const numberFormatter/);
 assert.ok(literal, "catalog literal must exist");
 const categories = runInNewContext("(" + literal[1] + ")", Object.create(null), { timeout: 1000, contextCodeGeneration: { strings: false, wasm: false } });
 const near = (a,b) => assert.ok(Number.isFinite(a) && Math.abs(a-b) <= 1e-12*Math.max(Math.abs(a),Math.abs(b)), a+" != "+b);
-test("all 73 catalog identifiers, kinds and factors match the reference model", () => {
+test("all 95 catalog identifiers, kinds and factors match the reference model", () => {
   const seen = new Set();
   for (const cat of categories) {
     for (const u of cat.units) {
@@ -102,9 +124,9 @@ test("all 73 catalog identifiers, kinds and factors match the reference model", 
     for (const id of cat.defaults) assert.ok(ids.has(id));
     for (const example of cat.examples) assert.ok(ids.has(example.from) && ids.has(example.to));
   }
-  assert.equal(seen.size, 73);
+  assert.equal(seen.size, 95);
 });
-test("all 1447 same-dimension ordered pairs round trip", () => {
+test("all 2573 same-dimension ordered pairs round trip", () => {
   let count=0;
   for (const cat of categories) for (const a of cat.units) for (const b of cat.units) {
     const forward=convertQuantity(1,a.toBase,b.toBase);
@@ -112,5 +134,5 @@ test("all 1447 same-dimension ordered pairs round trip", () => {
     near(convertQuantity(forward,b.toBase,a.toBase),1);
     count++;
   }
-  assert.equal(count,1447);
+  assert.equal(count,2573);
 });
