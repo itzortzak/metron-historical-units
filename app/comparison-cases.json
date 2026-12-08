@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "arb": {
+      "label": "Arbuthnot (1754), σ. 96",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/Tables_of_Ancient_Coins_Weights_and_Measures_-_John_Arbuthnot%2C_M.D._%28MDCCLIV_-_1754%29.pdf#page=114"
+    },
+    "ency": {
+      "label": "Encyclopédie, λ. «Poids», πίνακας αττικών ξηρών μέτρων",
+      "url": "https://fr.wikisource.org/wiki/L%E2%80%99Encyclop%C3%A9die/1re_%C3%A9dition/POIDS"
+    },
+    "rood": {
+      "label": "Xenophon (2005), The Expedition of Cyrus, Appendix: Weights and Measures, σ. 194–195",
+      "url": "https://www.clarehall.cam.ac.uk/wp-content/uploads/2023/01/Xenophon-The-Expedition-of-Cyrus-Oxford-University-Press-2005.pdf#page=56"
+    },
+    "wilson": {
+      "label": "Wilson Jones (2000), σ. 73–93",
+      "url": "https://doi.org/10.2307/506793"
+    }
+  },
+  "cases": [
+    {
+      "id": "dry",
+      "title": "Μέδιμνος και χοῖνιξ — αναλογίες",
+      "inputLabel": "Πλήθος μεδίμνων",
+      "symbol": "κοτύλες",
+      "note": "Συγκρίνονται οι εσωτερικές αναλογίες, όχι απόλυτοι όγκοι. Η Encyclopédie ακολουθεί την αναλογία 144 του Arbuthnot. Η νεότερη έκδοση του Ξενοφώντα καταγράφει 192.",
+      "rows": [
+        {
+          "label": "Arbuthnot, 1754",
+          "factor": 144,
+          "relation": "48 × 3 κοτύλες",
+          "source": "arb",
+          "scope": "Ανακατασκευή του 18ου αιώνα"
+        },
+        {
+          "label": "Encyclopédie — Poids",
+          "factor": 144,
+          "relation": "48 × 3 κοτύλες",
+          "source": "ency",
+          "scope": "Πίνακας αττικών ξηρών μέτρων"
+        },
+        {
+          "label": "Ξενοφών, έκδοση 2005",
+          "factor": 192,
+          "relation": "48 × 4 κοτύλες",
+          "source": "rood",
+          "scope": "Σύγχρονος εκδοτικός πίνακας"
+        }
+      ]
+    },
+    {
+      "id": "dry-volume",
+      "title": "Μέδιμνος — χωρητικότητα",
+      "inputLabel": "Πλήθος μεδίμνων",
+      "symbol": "L",
+      "note": "Η αναγωγή των κυβικών ιντσών του Arbuthnot με τη σημερινή διεθνή ίντσα είναι σύγχρονος υπολογισμός, όχι μέτρηση σε λίτρα του 1754. Οι τιμές παραμένουν διακριτές ανακατασκευές.",
+      "rows": [
+        {
+          "label": "ΜΕΤΡΟΝ",
+          "factor": 52.416000000000004,
+          "relation": "192 × 0,273 L",
+          "source": null,
+          "scope": "Υφιστάμενο συμβατικό μοντέλο"
+        },
+        {
+          "label": "Arbuthnot, 1754",
+          "factor": 39.122083304064,
+          "relation": "2.387,376 κυβικές ίντσες × 0,016387064 L",
+          "source": "arb",
+          "scope": "Αναγωγή με τη σημερινή διεθνή ίντσα"
+        },
+        {
+          "label": "Ξενοφών, έκδοση 2005",
+          "factor": 51.84,
+          "relation": "192 × 0,270 L",
+          "source": "rood",
+          "scope": "Σύγχρονη εκδοτική ανακατασκευή"
+        }
+      ]
+    },
+    {
+      "id": "foot",
+      "title": "Βραχύς και μακρός πούς",
+      "inputLabel": "Πλήθος ποδών",
+      "symbol": "m",
+      "note": "Η αριθμητική σύγκριση δεν αποδεικνύει χρήση συγκεκριμένου προτύπου σε ένα κτίσμα. Η μαρτυρία της Σαλαμίνας αφορά το συγκεκριμένο αρχαιολογικό τεκμήριο.",
+      "rows": [
+        {
+          "label": "Βραχύ πρότυπο ΜΕΤΡΟΝ",
+          "factor": 0.296,
+          "relation": "1 πούς ≈ 0,296 m",
+          "source": "rood",
+          "scope": "Συμβατική τιμή· συμφωνεί με τον εκδοτικό πίνακα"
+        },
+        {
+          "label": "Μακρό αρχιτεκτονικό πρότυπο",
+          "factor": 0.327,
+          "relation": "1 πούς ≈ 0,327 m",
+          "source": "wilson",
+          "scope": "Συμβατική απόδοση της μετρολογικής εκτίμησης"
+        }
+      ]
+    },
+    {
+      "id": "talent",
+      "title": "Τάλαντον — νομισματική μάζα",
+      "inputLabel": "Πλήθος ταλάντων",
+      "symbol": "kg",
+      "note": "Ίδια εσωτερική αναλογία, διαφορετική συμβατική τιμή δραχμής. Δεν δηλώνεται η μάζα συγκεκριμένου σωζόμενου νομίσματος.",
+      "rows": [
+        {
+          "label": "ΜΕΤΡΟΝ",
+          "factor": 26.160000000000004,
+          "relation": "6.000 × 4,36 g",
+          "source": null,
+          "scope": "Υφιστάμενο συμβατικό μοντέλο"
+        },
+        {
+          "label": "Ξενοφών, έκδοση 2005",
+          "factor": 25.992,
+          "relation": "6.000 × 4,332 g",
+          "source": "rood",
+          "scope": "Σύγχρονος εκδοτικός πίνακας"
+        }
+      ]
+    }
+  ]
+}
