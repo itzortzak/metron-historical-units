@@ -1,13 +1,18 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the specific archived release."
+message: "If you use METRON, please cite this specific software version and preserve the source scope of any historical coefficient."
 type: software
 title: "ΜΕΤΡΟΝ — Historical Units"
+version: "3.0.0"
 authors:
   - family-names: "Tzortzakakis"
-    given-names: "Ioannis"
-abstract: "Interactive converter of historical and modern units of measurement, distinguishing exact modern conversions from approximate historical reconstructions."
+    given-names: "Ioannis K."
+abstract: "Bilingual research software for historical and modern metrology, with 95 units, source-scoped evidence dossiers, comparative reconstructions, an architectural metrology laboratory, and reproducible CSV/JSON exports. Historical coefficients are conventional estimates rather than certified measurement standards."
 repository-code: "https://github.com/itzortzak/metron-historical-units"
+url: "https://itzortzak.github.io/metron-historical-units/"
 keywords:
-  - "historical metrology"
-  - "history of measurement"
-  - "unit conversion"
+  - historical metrology
+  - architectural metrology
+  - classical reception
+  - digital humanities
+  - history of measurement
+  - unit conversion
