@@ -10,7 +10,7 @@ const units = runInNewContext("(" + literal[1] + ")", Object.create(null), { tim
 test("each catalog unit has exactly one evidence dossier and valid source links", () => {
   assert.equal(evidence.schemaVersion, 1);
   assert.equal(Object.keys(evidence.records).length, units.length);
-  assert.equal(units.length, 73);
+  assert.equal(units.length, 95);
   for (const [id, source] of Object.entries(evidence.sources)) {
     assert.ok(source.label.trim(), id);
     assert.equal(new URL(source.url).protocol, "https:");
