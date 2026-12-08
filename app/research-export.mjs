@@ -23,5 +23,5 @@ export function toCsv(columns, rows) {
 
 /** @param {string} kind @param {unknown} payload */
 export function toJson(kind, payload) {
-  return JSON.stringify({schema_version:EXPORT_SCHEMA, application:"METRON", edition:"v3 development", kind, generated_at:new Date().toISOString(), data:payload},null,2)+"\n";
+  return JSON.stringify({schema_version:EXPORT_SCHEMA, application:"METRON", edition:"3.0.0", kind, generated_at:new Date().toISOString(), data:payload},null,2)+"\n";
 }
