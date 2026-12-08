@@ -3,6 +3,8 @@ name: Deploy ΜΕΤΡΟΝ to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -28,10 +30,14 @@ jobs:
           cache: npm
 
       - name: Setup GitHub Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Research regression tests
+        run: npm run test:research
 
       - name: Build static site
         env:
@@ -44,12 +50,24 @@ jobs:
       - name: Verify static export
         run: node --test tests/static-export.test.mjs
 
+      - name: Install isolated browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/metron-browser" --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/metron-browser/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Browser interaction checks
+        env:
+          METRON_PLAYWRIGHT_MODULE: ${{ runner.temp }}/metron-browser/node_modules/playwright/index.mjs
+        run: node --test tests/browser-ui.test.mjs
+
       - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
         with:
           path: ./out
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -59,3 +77,25 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  release-v3:
+    # Publish this explicitly requested version only, after successful main deployment.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout tested revision
+        uses: actions/checkout@v7
+      - name: Publish immutable v3.0.0 release if absent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(node -p 'require("./package.json").version')" = "3.0.0" || exit 0
+          if gh release view v3.0.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "v3.0.0 already exists; not modifying it."
+            exit 0
+          fi
+          gh release create v3.0.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ΜΕΤΡΟΝ — Historical Units v3.0.0" --notes-file CHANGELOG.md --latest

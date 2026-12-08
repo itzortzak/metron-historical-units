@@ -1,44 +1,45 @@
-# ΜΕΤΡΟΝ
+# ΜΕΤΡΟΝ — Historical Units v3.0.0
 
-Η δημόσια εφαρμογή είναι διαθέσιμη στο
-[itzortzak.github.io/metron-historical-units](https://itzortzak.github.io/metron-historical-units/).
+[Διαδραστική εφαρμογή / Live application](https://itzortzak.github.io/metron-historical-units/) · [GitHub releases](https://github.com/itzortzak/metron-historical-units/releases)
 
-Διαδραστικός μετατροπέας ιστορικών και σύγχρονων μονάδων για μήκος,
-επιφάνεια, μάζα και χωρητικότητα. Η διεπαφή είναι στα ελληνικά και ξεχωρίζει
-τις ακριβείς σύγχρονες σχέσεις από τις κατά προσέγγιση ιστορικές
-ανακατασκευές.
+Το ΜΕΤΡΟΝ είναι δίγλωσσο ερευνητικό εργαλείο ιστορικής και σύγχρονης μετρολογίας, με έμφαση στην τεκμηρίωση, στην ιστορία της πρόσληψης και στην αρχιτεκτονική μετρολογία.
 
-## Περιεχόμενο
+## Περιεχόμενο / Features
 
-- αττικές, αιγινητικές και ρωμαϊκές μονάδες μαζί με SI, διεθνείς και
-  αγγλοσαξονικές μονάδες,
-- εναλλακτικές ιστορικές παραδοχές, όπως ο βραχύς και ο μακρός αττικός πούς,
-- αναζήτηση στον κατάλογο μονάδων, γρήγορα παραδείγματα και αντιμετάθεση,
-- ελληνική και διεθνής γραφή αριθμών,
-- επεξηγήσεις αβεβαιότητας και σύνδεσμοι προς τις βασικές πηγές.
+- 95 μονάδες (31 σύγχρονες, 64 ιστορικές), σε τέσσερις κατηγορίες: 36 μήκους, 13 επιφάνειας, 18 μάζας, 28 χωρητικότητας.
+- 95 δελτία τεκμηρίωσης, με πρωτότυπες και αγγλικές ονομασίες, αναλογίες, συμβατικές τιμές και όρια τεκμηρίωσης.
+- Αρχαιοελληνικά, ρωμαϊκά, πρώιμα βυζαντινά, βενετικά, οθωμανικά, κρητικά και γαλλικά προμετρικά πρότυπα.
+- 4 συγκριτικές περιπτώσεις ιστορικών ανακατασκευών.
+- Εργαστήριο αρχιτεκτονικής μετρολογίας για έως 100 διαστάσεις, κλασματικά βήματα, ανοχή, αποκλίσεις και RMS.
+- Εναλλαγή EL/EN και εξαγωγή CSV/JSON από τέσσερις ενότητες.
 
-Οι ιστορικές τιμές δεν παρουσιάζονται ως απόλυτες. Οι μετατροπές βασίζονται
-στο υλικό του project «Historical Units» και διασταυρώνονται, μεταξύ άλλων,
-με το *Athenian Agora X*, την Treccani, το BIPM και το NIST.
+METRON is a bilingual research aid for historical and modern measurement. It preserves original terminology, distinguishes defined modern relationships from approximate historical reconstructions, and exposes source scope and limitations. The architectural laboratory explores numerical compatibility, not historical attribution.
 
-## Τοπική εκτέλεση
+## Μεθοδολογία / Methodology
 
-Απαιτείται Node.js 22.13 ή νεότερο.
+Οι συντελεστές ιστορικών μονάδων αποτελούν συμβατικές ανακατασκευές. Η αριθμητική συνέπεια δεν πιστοποιεί την ιστορική εγκυρότητα κάθε αγκύρωσης. Από τα 95 δελτία, 31 αφορούν σύγχρονες σχέσεις, 50 έχουν μερική βιβλιογραφική τεκμηρίωση και 14 απαιτούν ειδικότερη τεκμηρίωση. Οι πρωτότυποι βιβλιογραφικοί τίτλοι διατηρούνται. Η αγγλική απόδοση των σχολίων αποτελεί μετάφραση του υπάρχοντος υλικού, όχι νέα ανεξάρτητη ιστορική επαλήθευση.
+
+- [Μετρολογικός έλεγχος v3, αρχική βάση 73 μονάδων](docs/metrology-audit.md)
+- [Δεδομένα και παραπομπές ανά μονάδα](app/unit-evidence.json)
+- [Συγκριτικά δεδομένα](app/comparison-cases.json)
+- [Εξαγωγές και διγλωσσία](docs/research-exports.md)
+- [Αλλαγές έκδοσης](CHANGELOG.md)
+
+## Local development and checks
+
+Node.js 22.13 or later.
 
 ```bash
-npm install
+npm ci
 npm run dev
+npm run test:research
+npm run test:pages
 ```
 
-Για έλεγχο παραγωγής:
+GitHub Actions runs research regression checks, Next.js static export checks and Chromium interaction tests at 320, 390 and 1280 px. The browser test requires Playwright and a Chromium installation, provided by the CI workflow. GitHub Pages deploys the static export after successful checks.
 
-```bash
-npm test
-npm run lint
-```
+## Citation
 
-Ο ιστότοπος βασίζεται σε Next.js/React και vinext και είναι έτοιμος για
-δημοσίευση μέσω OpenAI Sites.
+Tzortzakakis, I. K. (2026). *ΜΕΤΡΟΝ — Historical Units* (Version 3.0.0) [Software]. GitHub. https://github.com/itzortzak/metron-historical-units
 
-Η έκδοση GitHub Pages δημιουργείται ως ξεχωριστό static export και
-δημοσιεύεται αυτόματα από το workflow του repository.
+See [CITATION.cff](CITATION.cff). The DOI recorded for the previous release v2 (https://doi.org/10.5281/zenodo.24794123) is not the DOI of v3.0.0. A version-specific DOI must be confirmed on Zenodo before being cited.
