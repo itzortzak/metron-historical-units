@@ -114,7 +114,7 @@ const categories: Category[] = [
     id: "area",
     short: "ΕΠΙ",
     name: "Επιφάνεια",
-    catalogTitle: "Οι μονάδες της επιφάνειας.",
+    catalogTitle: "Μονάδες μέτρησης εμβαδού.",
     description: "Σύγχρονες εκτάσεις και αττικές γεωμετρικές μονάδες.",
     baseName: "τετραγωνικό μέτρο",
     baseSymbol: "m²",
@@ -620,7 +620,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
           <p className="eyebrow"><span>01</span> {t("Από την αρχαιότητα στο SI","From antiquity to SI")}</p>
           <h1>{t("Από τον δάκτυλο","From the finger")}<br />{t("στο χιλιόμετρο.","to the kilometre.")}</h1>
           <p className="hero-intro">
-            {t("Ένας μετατροπέας που κρατά τις ιστορικές αναλογίες ορατές — και την αβεβαιότητα τίμια.","A converter that makes historical ratios visible and uncertainty explicit.")}
+            {t("Μετατροπέας που αναδεικνύει τις ιστορικές αναλογίες και δηλώνει ρητά την αβεβαιότητα των τιμών.","A converter that makes historical ratios visible and uncertainty explicit.")}
           </p>
           <div className="hero-actions">
             <a className="primary-action" href="#converter">{t("Ξεκίνα μετατροπή","Start converting")}</a>
@@ -742,7 +742,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
                 <p lang={locale}>{scholarlyText(toUnit.note,locale)}</p>
               </div>
             )}
-            <p className="conversion-line">{t("Η αριθμητική εμφάνιση στρογγυλοποιείται έως 9 σημαντικά ψηφία.","Displayed numbers are rounded to up to 9 significant figures.")}</p>
+            <p className="conversion-line">{t("Το εμφανιζόμενο αποτέλεσμα στρογγυλοποιείται σε έως 9 σημαντικά ψηφία.","Displayed numbers are rounded to up to 9 significant figures.")}</p>
             {isApproximate && (
               <p className="uncertainty-note">
                 {t("Το «≈» είναι ουσιώδες: η αρχαία μονάδα μεταβάλλεται ανά πρότυπο, τόπο, εποχή και σωζόμενο αντικείμενο.","The ≈ sign matters: historical units vary by standard, place, period and surviving artefact.")}
@@ -824,7 +824,7 @@ function HomeContent({changeLanguage}:{changeLanguage:(locale:Locale)=>void}) {
           </article>
           <article>
             <span className="method-number">II</span>
-            <h3>{t("Αγκύρωση","Reference value")}</h3>
+            <h3>{t("Τιμή αναφοράς","Reference value")}</h3>
             <p>{t("Εφαρμόζουμε μία δηλωμένη συμβατική τιμή, όπως δραχμή ≈ 4,36 g ή κοτύλη ≈ 0,273 L.","Apply a stated conventional reference value, e.g. drachma ≈ 4.36 g or kotyle ≈ 0.273 L.")}</p>
           </article>
           <article>
